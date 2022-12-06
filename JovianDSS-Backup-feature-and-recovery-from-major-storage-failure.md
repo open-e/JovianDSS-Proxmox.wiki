@@ -14,11 +14,13 @@ Make sure to introduce them to your proxmox as (storage pools)[https://pve.proxm
 In demo setup it looks like this:
 
 #### JovianDSS side
+
 Pool-0 present
-![jdss-doc-production-node-setup-pool](https://user-images.githubusercontent.com/21205679/205956086-356c76bf-3aff-4440-84e0-e00695acd758.png)
+![jdss-setup-iscsi-base](https://user-images.githubusercontent.com/21205679/205968596-d5f0b061-6e10-4d72-a7ff-5f0c329dbe81.png)
 
 IP addresses present
-![jdss-doc-production-node-setup-vip](https://user-images.githubusercontent.com/21205679/205956204-1eed7d64-e121-4302-8eaf-aebed2d2a98f.png)
+![Production-node-virtual-ip's](https://user-images.githubusercontent.com/21205679/205966976-e5abf53e-2768-49da-832f-ef05c866151b.png)
+
 
 REST API is ON
 ![jdss-doc-enable-rest](https://user-images.githubusercontent.com/21205679/205957343-7d968e14-61e8-4980-ad50-8050313a0f54.png)
