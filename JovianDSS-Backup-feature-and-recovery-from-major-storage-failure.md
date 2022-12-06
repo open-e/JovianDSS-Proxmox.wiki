@@ -7,7 +7,7 @@ For this purpouse we will use 2 JovianDSS storages:
 1. `Production node` with pool `Pool-0` with virtual IP's 10.1.1.100, 10.2.1.100
 2. `Backup node` with pool `Pool-0` with virtual IP's 10.1.2.100, 10.2.2.100
 
-Make sure to introduce them to your proxmox as (storage pools)[https://pve.proxmox.com/pve-docs/chapter-pvesm.html] in `/etc/pve/storage.cfg` according to [configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-configuration#configuring)
+Make sure to introduce them to your proxmox as [storage pools](https://pve.proxmox.com/pve-docs/chapter-pvesm.html) in `/etc/pve/storage.cfg` according to [configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-configuration#configuring)
 
 ### Configuration of `Production node`
 
@@ -15,10 +15,10 @@ In demo setup it looks like this:
 
 #### JovianDSS side
 
-Pool-0 present
+Pool present
 ![jdss-setup-iscsi-base](https://user-images.githubusercontent.com/21205679/205968596-d5f0b061-6e10-4d72-a7ff-5f0c329dbe81.png)
 
-IP addresses present
+Virtual IP's present
 ![Production-node-virtual-ip's](https://user-images.githubusercontent.com/21205679/205966976-e5abf53e-2768-49da-832f-ef05c866151b.png)
 
 
@@ -59,6 +59,19 @@ logfile: /var/log/jdss-Production-node-Pool-0.log
 ```
 
 ### Configuration of `Backup node`
+
+#### JovianDSS side
+Pool present
+![jdss-setup-backup-iscsi-base](https://user-images.githubusercontent.com/21205679/205971464-6fc6aced-f1d3-4163-942e-cfa7330220d6.png)
+
+Virtual IP's present
+![jdss-setup-backup-vip-base](https://user-images.githubusercontent.com/21205679/205971482-21ef462c-d58a-4fb4-8553-65582eac9193.png)
+
+REST API is ON
+![jdss-doc-enable-rest](https://user-images.githubusercontent.com/21205679/205957343-7d968e14-61e8-4980-ad50-8050313a0f54.png)
+
+#### Proxmox side
+
 /etc/pve/storage.cfg
 ```cfg
 joviandss: jdss-Backup-node-Pool-0
@@ -89,8 +102,21 @@ thin_provision: True
 loglevel: info
 logfile: /var/log/jdss-Production-node-Pool-0.log
 ```
+### Final check
+To check that both storages configured properly, you can check proxmox server web page.
 
-![proxmox view](https://user-images.githubusercontent.com/21205679/205955519-df7c9892-4d44-4f19-9da3-49d85985d981.png)
+![jdss-setup-proxmox](https://user-images.githubusercontent.com/21205679/205975586-32cca3cd-118b-4450-b621-8729eb738a0e.png)
+
+Here`jdss-Production-node-Pool-0` and `jdss-Backup-node-Pool-0` are online.
+
+or use command line:
+```bash
+root@proxmox-demo:~# pvesm status
+Name                               Type     Status           Total            Used       Available        %
+jdss-Backup-node-Pool-0       joviandss     active       499122176        26214400       472907776    5.25%
+jdss-Production-node-Pool-0   joviandss     active       266338304        46137344       220200960   17.32%
+local                               dir     active        14145416         2831516        10573548   20.02%
+```
 
 ## Create VM/Container
 
