@@ -132,6 +132,39 @@ local                               dir     active        14145416         28315
 
 ## Enable backup feature for volume
 
+Now when everything is working we would setup backup task for VM `100(windows-demo)`.
+
+To do this we will create dedicated `zvol` on `Backup node` and set `Production node` to store back up information on it.
+
+### Create a `zvol` responsible for storing backups on `Backup node`
+
+Go to `Storage` tab of `Backup node` and create `backup-vm-100-disk-0` `zvol`. Name is arbitraty, but it would be better if this name will be easely associated with original volume.
+![demo-create-backup-volume](https://user-images.githubusercontent.com/21205679/206247447-366dfde0-cd22-41df-8eef-75eed716ef6f.png)
+![demo-create-backup-volume-2](https://user-images.githubusercontent.com/21205679/206247455-402f9050-d920-4abc-9b6e-898f0f57dbeb.png)
+
+### Set the backup task on `Production node`
+1. Go to `Storage/iSCSI Targets` tab of `Production node`
+2. Find `zvol` `v_vm-100-disk-0` attached to respective target
+3. Click setting for `v_vm-100-disk-0`
+4. Select `Add to backup task`
+![demo-add-backup-task-1](https://user-images.githubusercontent.com/21205679/206247246-3fa7ebb2-1a5c-47f0-8a48-6546c3d6e433.png)
+5. Specify appropriate `retension-interval` plans
+![demo-add-backup-task-2](https://user-images.githubusercontent.com/21205679/206247258-a9a92c6e-2cbb-483a-8596-0a642d6579ac.png)
+6. Set `Destination server` field to `Backup node` by providing its IP address in. In this case it is 
+7. Set `Resource path` as `Pool-0/backup-vm-100-disk-0` or other `zvol` name if you named `zvol` `backup-vm-100-disk-0` differently.
+![demo-add-backup-task-remote-vol-2](https://user-images.githubusercontent.com/21205679/206247279-fee587b2-c055-44d8-9c22-93058dabd9f1.png)
+8. Go through other configurations
+![demo-add-backup-task-remote-vol](https://user-images.githubusercontent.com/21205679/206247270-7aec2b00-535c-4f07-9034-224e15acf404.png)
+![demo-add-backup-task-remote-vol-3](https://user-images.githubusercontent.com/21205679/206247307-009d48eb-0474-4544-9a89-ffdd9159068f.png)
+![demo-add-backup-task-remote-vol-4](https://user-images.githubusercontent.com/21205679/206247341-a40cb8fb-4805-4113-8979-c4299be3c626.png)
+![demo-add-backup-task-remote-vol-5](https://user-images.githubusercontent.com/21205679/206247352-e409669b-894e-4797-ad03-3cc29970621a.png)
+9. Check `Production node` `Storage` menu `Snapshot` tab. `v_vm-100-disk-0` includes `A` and `B` icons.
+* `A` for Auto-snapshots
+* `B` for Backup functionality.
+![demo-add-backup-task-remote-vol-6-done](https://user-images.githubusercontent.com/21205679/206247386-e0f465b6-e949-4fbc-ab6e-e0f93f8a5b37.png)
+
+
+
 ## Disaster
 
 ## Clone backuped volume on backup machine
