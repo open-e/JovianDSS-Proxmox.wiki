@@ -153,8 +153,10 @@ Go to `Storage` tab of `Backup node` and create `backup-vm-100-disk-0` `zvol`. N
 6. Set `Destination server` field to `Backup node` by providing its IP address in. In this case it is 
 7. Set `Resource path` as `Pool-0/backup-vm-100-disk-0` or other `zvol` name if you named `zvol` `backup-vm-100-disk-0` differently.
 ![demo-add-backup-task-remote-vol-2](https://user-images.githubusercontent.com/21205679/206247279-fee587b2-c055-44d8-9c22-93058dabd9f1.png)
-8. Go through other configurations
 ![demo-add-backup-task-remote-vol](https://user-images.githubusercontent.com/21205679/206247270-7aec2b00-535c-4f07-9034-224e15acf404.png)
+
+8. Go through other configurations
+
 ![demo-add-backup-task-remote-vol-3](https://user-images.githubusercontent.com/21205679/206247307-009d48eb-0474-4544-9a89-ffdd9159068f.png)
 ![demo-add-backup-task-remote-vol-4](https://user-images.githubusercontent.com/21205679/206247341-a40cb8fb-4805-4113-8979-c4299be3c626.png)
 ![demo-add-backup-task-remote-vol-5](https://user-images.githubusercontent.com/21205679/206247352-e409669b-894e-4797-ad03-3cc29970621a.png)
