@@ -120,6 +120,16 @@ local                               dir     active        14145416         28315
 
 ## Create VM/Container
 
+![demo-create-1](https://user-images.githubusercontent.com/21205679/206229987-b0db3d1f-c059-4c21-af59-d8136815b0f7.png)
+![demo-create-2](https://user-images.githubusercontent.com/21205679/206230010-d8927d9e-26a0-45aa-8538-7c2a98e772cb.png)
+![demo-create-3](https://user-images.githubusercontent.com/21205679/206230021-73acb0e3-702e-4516-8d10-3279662f9c99.png)
+![demo-create-4](https://user-images.githubusercontent.com/21205679/206230041-bb4c8760-b596-4073-b03f-4df76f04822f.png)
+![demo-create-5](https://user-images.githubusercontent.com/21205679/206230055-257748e7-26d3-4d76-9115-0b6fb14168ed.png)
+![demo-create-6](https://user-images.githubusercontent.com/21205679/206230134-17b7e5ca-c82d-4ea0-920c-0add87768c7f.png)
+![demo-create-7](https://user-images.githubusercontent.com/21205679/206230135-541e220c-e4d0-4bd4-baac-a7f1f60105f5.png)
+![demo-create-8](https://user-images.githubusercontent.com/21205679/206230136-f1065fa6-cf10-46fe-9dae-63b79c4e8a99.png)
+
+
 ## Enable backup feature for volume
 
 ## Disaster
