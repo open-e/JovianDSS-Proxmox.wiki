@@ -358,9 +358,14 @@ mkfs.ext3 /dev/mapper/iqn.2021-10.com.open-e:proxmox-content-jdss-Pool-0
 
 ## Installing/Uninstalling
 
+### Install from source 
+
 Installation can be done by `make` inside source code folder
 
 ```bash
+apt install python3-oslo.utils git
+git clone https://github.com/open-e/JovianDSS-Proxmox.git
+cd ./JovianDSS-Proxmox
 make install
 ```
 
@@ -368,7 +373,7 @@ Removing proxmox plugin with `jdssc`
 ```bash
 make uninstall
 ```
-
+### Installation for `deb` package
 Or by installing it from debian package
 
 ```bash
