@@ -165,13 +165,43 @@ Go to `Storage` tab of `Backup node` and create `backup-vm-100-disk-0` `zvol`. N
 * `B` for Backup functionality.
 ![demo-add-backup-task-remote-vol-6-done](https://user-images.githubusercontent.com/21205679/206247386-e0f465b6-e949-4fbc-ab6e-e0f93f8a5b37.png)
 
-
-
 ## Disaster
+Imagine that something bad happens and virtul machine or its data gets corrupted, encrypted or entire server was dammaged by fire or other disaster.
+In that case you can restore your virtual machine from back up that was made on `Backup node`.
+All you need to do is to clone backuped volume and assign it to copy of a virtual machine.
+In the next section we will show how user can do it.
 
 ## Clone backuped volume on backup machine
 
+To get access to you previously backed up data user have to make a clone of appropriate snapshot stored on `Backup node`:
+1. Go to `Backup node`, and in `Storage` menu find `Snapshots` tab.
+
+![demo-clone-backup-1](https://user-images.githubusercontent.com/21205679/206448735-42aae0ff-f723-4da8-bf3c-b18a8c42d513.png)
+
+2. Select `zvol` that you want to restore by pressing `Select resource` and finding appropriate volume. This action will list you all
+available snapshots.
+![demo-clone-backup-2](https://user-images.githubusercontent.com/21205679/206448746-0d9b0722-c397-44ca-8865-535b73fd66b7.png)
+
+3. Select snapshot that contains most actual version of storage that you are interested in and press `Clone`.
+![demo-clone-backup-3](https://user-images.githubusercontent.com/21205679/206448754-2207a71e-bfd7-404d-80c7-56289189ab74.png)
+
+4. Name new clone in a way that will resemble format `v_vm-<vm id>-disk-<disk id>`.
+* `vm id` is a virtual machine identifier that is unique id inside proxmox
+* `disk id` is unique disk identifier if disk assocaited with virtual machien `100`.
+Where `disk id` is number that is expected to be unique respective to virtual machine with id `100`.
+So that couple 
+ In out case it is `v_vm-100-disk-1`.
+
+![demo-clone-backup-4](https://user-images.githubusercontent.com/21205679/206459111-589ff02d-9a1d-4388-a30b-e12fb7a9a28b.png)
+
+5. If everything is `OK` you will see new `zvol` in `iSCSI targets` tab of `Storage` menu.
+![demo-clone-backup-5](https://user-images.githubusercontent.com/21205679/206459118-7f99ce1f-44eb-4811-8254-4bc55d11f82d.png)
+
+6. Also volume `v_vm-100-disk-1` will appear in `VM Disks` tab of `storage pool` `jdss-Backup-node-Pool-0` in Proxmox.
+![demo-clone-backup-6](https://user-images.githubusercontent.com/21205679/206459121-774fa953-db82-4d5c-9e35-cf73b6ad3185.png)
+
 ## Modify proxmox config
+Once volume is restored user can create temporary virtual machine.
 
 ## Update data
 
