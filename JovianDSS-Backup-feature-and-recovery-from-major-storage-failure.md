@@ -180,9 +180,11 @@ To get access to you previously backed up data user have to make a clone of appr
 
 2. Select `zvol` that you want to restore by pressing `Select resource` and finding appropriate volume. This action will list you all
 available snapshots.
+
 ![demo-clone-backup-2](https://user-images.githubusercontent.com/21205679/206448746-0d9b0722-c397-44ca-8865-535b73fd66b7.png)
 
 3. Select snapshot that contains most actual version of storage that you are interested in and press `Clone`.
+
 ![demo-clone-backup-3](https://user-images.githubusercontent.com/21205679/206448754-2207a71e-bfd7-404d-80c7-56289189ab74.png)
 
 4. Name new clone in a way that will resemble format `v_vm-<vm id>-disk-<disk id>`.
@@ -288,12 +290,15 @@ Now user have fully functioning virtual machine and can run it to make sure that
 But we do not recommend using this virtual machine as production as its storage is located on a `Backup node`.
 There fore next best move would be to migrate this virtual machine to `Production node`
 
-To do it go to proxmox and find virtual machine that was created from backup, in this case it is `101(window-demo-backup)`.
+To do it operator have to go to proxmox and find virtual machine that was created from backup, in this case it is `101(window-demo-backup)`.
 Select disk `jdss-Backup-node-Pool-0:vm-100-disk-1` in `Hardware` menu, and press `Disk Action`, there you will find `Move Storage`
 ![demo-clone-restore-2](https://user-images.githubusercontent.com/21205679/206466667-4ddd6920-e049-4cce-bb1a-adc4cdfc0868.png)
 
-Select `jdss-Production-node-Pool-0` and start transaction.
+Select resource pool associated with `Production node`, in this case it is`jdss-Production-node-Pool-0` and start transaction.
 
-Once it is done virtula machine is back to `Production node` and you can continue regular operation.
+![demo-clone-restore-3](https://user-images.githubusercontent.com/21205679/206509344-413618a7-ec9b-4648-b1fd-73c939b132d2.png)
+
+Once it is done virtula machine is back to `Production node` and you can continue regular operation. Plese notice that proxmox will rename volume. In particular case it would be named `vm-101-disk-0`.
+![demo-clone-restore-4](https://user-images.githubusercontent.com/21205679/206512276-752c8790-8172-445c-8f9d-166fa1598e9d.png)
 
 Also we would recommend to set up `backup` task again. As this volume is treated as new one and no backup tasks is applyed to it.
