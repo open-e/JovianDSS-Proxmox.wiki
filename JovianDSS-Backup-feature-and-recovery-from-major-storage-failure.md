@@ -203,9 +203,97 @@ So that couple
 ## Modify proxmox config
 Once volume is restored user can create temporary virtual machine.
 
-## Update data
+To do it go to `/etc/pve/qemu-server/`
+```bash
+root@proxmox-demo:~# cd /etc/pve/qemu-server/
+```
+And dublicate config file for virtual machine that you want to restore.
+In our case it is virtual machine with id `100`.
+Make sure that `copy` of original virtula machine config has unique id number.
+In this case we use `101` as it is next free `vm id`
 
-## Restore data storage
+```bash
+root@proxmox-demo:/etc/pve/qemu-server# ls
+100.conf
+root@proxmox-demo:/etc/pve/qemu-server# cp ./100.conf ./101.conf
+```
 
-## Use proxmox clone feature to move volume to new storage
+Open virtual machine config in your faivorite editor 
+```
+boot: order=ide0;ide2;net0
+cores: 4
+cpu: qemu64
+ide0: jdss-Production-node-Pool-0:vm-100-disk-0,size=32G
+us.iso,media=cdrom,size=5420408K
+kvm: 0
+machine: pc-i440fx-7.1
+memory: 8192
+meta: creation-qemu=7.1.0,ctime=1670424775
+name: windows-demo
+net0: e1000=3E:7B:70:D7:D7:E9,bridge=vmbr1,firewall=1
+numa: 0
+ostype: win10
+scsihw: virtio-scsi-single
+smbios1: uuid=7e718afc-0e17-4440-8432-0205b113d6ca
+sockets: 1
+vmgenid: e6ce6195-974a-4349-832f-6e7d4b115665
+```
+And modify line responsible for storage information.
+In this case it is `ide0` record.
+```
+ide0: jdss-Production-node-Pool-0:vm-100-disk-0,size=32G
+```
+Make it poit out to clone created in previous step by specifying `Backup node` storage pool and prover volume name.
+In this case it is: `jdss-Vackup-node-Pool-0:vm-100-disk-1`
 
+So the line will look like:
+```
+ide0: jdss-Backup-node-Pool-0:vm-100-disk-1,size=32G
+```
+Also operator might want to change `name` field, so it would be more convenient to navigate.
+```
+name: windows-demo
+```
+change to 
+```
+name: windows-demo-backup
+```
+So that final config will look like:
+```
+boot: order=ide0;ide2;net0
+cores: 4
+cpu: qemu64
+ide0: jdss-Backup-node-Pool-0:vm-100-disk-1,size=32G
+us.iso,media=cdrom,size=5420408K
+kvm: 0
+machine: pc-i440fx-7.1
+memory: 8192
+meta: creation-qemu=7.1.0,ctime=1670424775
+name: windows-demo-backup
+net0: e1000=3E:7B:70:D7:D7:E9,bridge=vmbr1,firewall=1
+numa: 0
+ostype: win10
+scsihw: virtio-scsi-single
+smbios1: uuid=7e718afc-0e17-4440-8432-0205b113d6ca
+sockets: 1
+vmgenid: e6ce6195-974a-4349-832f-6e7d4b115665
+```
+
+Once file is written virtual machine will appear in proxmox:
+
+![demo-clone-restore](https://user-images.githubusercontent.com/21205679/206463442-68747ada-bb2d-4e17-8900-e6513d38b232.png)
+
+## Restore storage
+Now user have fully functioning virtual machine and can run it to make sure that all expeted data is present.
+But we do not recommend using this virtual machine as production as its storage is located on a `Backup node`.
+There fore next best move would be to migrate this virtual machine to `Production node`
+
+To do it go to proxmox and find virtual machine that was created from backup, in this case it is `101(window-demo-backup)`.
+Select disk `jdss-Backup-node-Pool-0:vm-100-disk-1` in `Hardware` menu, and press `Disk Action`, there you will find `Move Storage`
+![demo-clone-restore-2](https://user-images.githubusercontent.com/21205679/206466667-4ddd6920-e049-4cce-bb1a-adc4cdfc0868.png)
+
+Select `jdss-Production-node-Pool-0` and start transaction.
+
+Once it is done virtula machine is back to `Production node` and you can continue regular operation.
+
+Also we would recommend to set up `backup` task again. As this volume is treated as new one and no backup tasks is applyed to it.
