@@ -2,7 +2,7 @@
 
 In this guide we will show how to configure backup of Proxmox `CT volumes` and `VM disk` located on JovianDSS storage.
 
-For this purpouse we will use 2 JovianDSS storages:
+For this purpose we will use 2 JovianDSS storages:
 
 1. `Production node` with pool `Pool-0` with virtual IP's 10.1.1.100, 10.2.1.100
 2. `Backup node` with pool `Pool-0` with virtual IP's 10.1.2.100, 10.2.2.100
@@ -138,7 +138,7 @@ To do this we will create dedicated `zvol` on `Backup node` and set `Production 
 
 ### Create a `zvol` responsible for storing backups on `Backup node`
 
-Go to `Storage` tab of `Backup node` and create `backup-vm-100-disk-0` `zvol`. Name is arbitraty, but it would be better if this name will be easely associated with original volume.
+Go to `Storage` tab of `Backup node` and create `backup-vm-100-disk-0` `zvol`. Name is arbitraty, but it would be better if this name will be easily associated with original volume.
 ![demo-create-backup-volume](https://user-images.githubusercontent.com/21205679/206247447-366dfde0-cd22-41df-8eef-75eed716ef6f.png)
 ![demo-create-backup-volume-2](https://user-images.githubusercontent.com/21205679/206247455-402f9050-d920-4abc-9b6e-898f0f57dbeb.png)
 
@@ -166,7 +166,7 @@ Go to `Storage` tab of `Backup node` and create `backup-vm-100-disk-0` `zvol`. N
 ![demo-add-backup-task-remote-vol-6-done](https://user-images.githubusercontent.com/21205679/206247386-e0f465b6-e949-4fbc-ab6e-e0f93f8a5b37.png)
 
 ## Disaster
-Imagine that something bad happens and virtul machine or its data gets corrupted, encrypted or entire server was dammaged by fire or other disaster.
+Imagine that something bad happens and virtual machine or its data gets corrupted, encrypted or entire server was damaged by fire or other disaster.
 In that case you can restore your virtual machine from back up that was made on `Backup node`.
 All you need to do is to clone backuped volume and assign it to copy of a virtual machine.
 In the next section we will show how user can do it.
@@ -189,7 +189,7 @@ available snapshots.
 
 4. Name new clone in a way that will resemble format `v_vm-<vm id>-disk-<disk id>`.
 * `vm id` is a virtual machine identifier that is unique id inside proxmox
-* `disk id` is unique disk identifier if disk assocaited with virtual machien `100`.
+* `disk id` is unique disk identifier if disk associaited with virtual machine `100`.
 Where `disk id` is number that is expected to be unique respective to virtual machine with id `100`.
 So that couple 
  In out case it is `v_vm-100-disk-1`.
@@ -209,9 +209,9 @@ To do it go to `/etc/pve/qemu-server/`
 ```bash
 root@proxmox-demo:~# cd /etc/pve/qemu-server/
 ```
-And dublicate config file for virtual machine that you want to restore.
+And duplicate config file for virtual machine that you want to restore.
 In our case it is virtual machine with id `100`.
-Make sure that `copy` of original virtula machine config has unique id number.
+Make sure that `copy` of original virtual machine config has unique id number.
 In this case we use `101` as it is next free `vm id`
 
 ```bash
@@ -220,7 +220,7 @@ root@proxmox-demo:/etc/pve/qemu-server# ls
 root@proxmox-demo:/etc/pve/qemu-server# cp ./100.conf ./101.conf
 ```
 
-Open virtual machine config in your faivorite editor 
+Open virtual machine config in your favorite editor 
 ```
 boot: order=ide0;ide2;net0
 cores: 4
@@ -245,7 +245,7 @@ In this case it is `ide0` record.
 ```
 ide0: jdss-Production-node-Pool-0:vm-100-disk-0,size=32G
 ```
-Make it poit out to clone created in previous step by specifying `Backup node` storage pool and prover volume name.
+Make it point out to clone created in previous step by specifying `Backup node` storage pool and proper volume name.
 In this case it is: `jdss-Vackup-node-Pool-0:vm-100-disk-1`
 
 So the line will look like:
@@ -286,7 +286,7 @@ Once file is written virtual machine will appear in proxmox:
 ![demo-clone-restore](https://user-images.githubusercontent.com/21205679/206463442-68747ada-bb2d-4e17-8900-e6513d38b232.png)
 
 ## Restore storage
-Now user have fully functioning virtual machine and can run it to make sure that all expeted data is present.
+Now user have fully functioning virtual machine and can run it to make sure that all expected data is present.
 But we do not recommend using this virtual machine as production as its storage is located on a `Backup node`.
 There fore next best move would be to migrate this virtual machine to `Production node`
 
@@ -298,7 +298,7 @@ Select resource pool associated with `Production node`, in this case it is`jdss-
 
 ![demo-clone-restore-3](https://user-images.githubusercontent.com/21205679/206509344-413618a7-ec9b-4648-b1fd-73c939b132d2.png)
 
-Once it is done virtula machine is back to `Production node` and you can continue regular operation. Plese notice that proxmox will rename volume. In particular case it would be named `vm-101-disk-0`.
+Once it is done virtual machine is back to `Production node` and you can continue regular operation. Please notice that proxmox will rename volume. In particular case it would be named `vm-101-disk-0`.
 ![demo-clone-restore-4](https://user-images.githubusercontent.com/21205679/206512276-752c8790-8172-445c-8f9d-166fa1598e9d.png)
 
-Also we would recommend to set up `backup` task again. As this volume is treated as new one and no backup tasks is applyed to it.
+Also we would recommend to set up `backup` task again. As this volume is treated as new one and no backup tasks is applied to it.
