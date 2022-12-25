@@ -67,4 +67,4 @@ Formatting can be done by calling
 mkfs.ext3 /dev/mapper/iqn.2021-10.com.open-e:proxmox-content-jdss-Pool-0
 ```
 
-Restart server to make sure that every service is aware of plugin.
+Restart `proxmox` server to make sure that every service is aware of plugin.
