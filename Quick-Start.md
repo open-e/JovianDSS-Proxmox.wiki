@@ -28,10 +28,10 @@ joviandss: jdss-Pool-0
 ```
 
 
-Create a `yaml` file `/etc/pve/joviandss.yaml` that contains detailed information on how to connect to your `JovianDSS` server.
+Create a `yaml` file `/etc/pve/jdss-Pool-0.yaml` that contains detailed information on how to connect to your `JovianDSS` server.
 Keap in mind that path to this file should be provided in file above in property `config`.
 
-`/etc/pve/joviandss.yaml`
+`/etc/pve/jdss-Pool-0.yaml`
 ```yaml
 driver_use_ssl: True
 target_prefix: 'iqn.2021-10.iscsi:'
