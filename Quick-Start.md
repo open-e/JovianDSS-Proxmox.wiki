@@ -38,7 +38,7 @@ target_prefix: 'iqn.2021-10.iscsi:'
 jovian_block_size: '64K'
 jovian_rest_send_repeats: 3
 rest_api_addresses:
-  - '10.1.0.100'
+  - '192.168.21.100'
 rest_api_port: 82
 target_port: 3260
 rest_api_login: 'admin'
