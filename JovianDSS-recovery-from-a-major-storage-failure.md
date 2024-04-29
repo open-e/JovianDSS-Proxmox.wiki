@@ -2,7 +2,7 @@
 
 In this guide we will show how to configure backup of Proxmox `CT volumes` and `VM disk` located on JovianDSS storage.
 
-For this purpose we will use 2 JovianDSS servers configured with Failover and virtual IP's:
+For this purpose we will use 2 JovianDSS storage's:
 
 Pool `Pool-0` has 2 virtual IP's: 192.168.21.100, 192.168.31.100
 1. `Production` node with pool `Pool-0` with virtual IP's 192.168.21.100, 192.168.31.100
@@ -38,7 +38,7 @@ joviandss: jdss-Production-node-Pool-0
            content_volume_size 100
            path /mnt/jdss-Production-node-Pool-0
            debug 0
-           multipath 1
+           multipath 0
 ```
 
 /etc/pve/jdss-Production-node-Pool-0.yaml
@@ -83,7 +83,7 @@ joviandss: jdss-Backup-node-Pool-0
            content_volume_size 1
            path /mnt/jdss-Backup-node-Pool-0
            debug 0
-           multipath 1
+           multipath 0
 ```
 
 /etc/pve/jdss-Backup-node-Pool-0.yaml
