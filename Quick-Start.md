@@ -13,7 +13,7 @@ apt install ./open-e-joviandss-proxmox-plugin_0.9.5-1.deb
 
 Add storage pool record to `storage.cfg`. Make sure that option `pool_name` stores proper pool name that you are using on your JovianDSS instance.
 
-`/etc/pve/jdss-Pool-0.yaml` 
+`/etc/pve/storage.cfg` 
 
 ```
 joviandss: jdss-Pool-0
