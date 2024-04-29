@@ -21,7 +21,8 @@ Pool present
 ![jdss-setup-iscsi-base](https://user-images.githubusercontent.com/21205679/205968596-d5f0b061-6e10-4d72-a7ff-5f0c329dbe81.png)
 
 Virtual IP's present
-![Production-node-virtual-ip's](https://user-images.githubusercontent.com/21205679/205966976-e5abf53e-2768-49da-832f-ef05c866151b.png)
+![vip-prod](https://github.com/open-e/JovianDSS-Proxmox/assets/21205679/33ec3ea4-cbb4-4d91-932a-405f3791665f)
+
 
 REST API is ON
 ![jdss-doc-enable-rest](https://user-images.githubusercontent.com/21205679/205957343-7d968e14-61e8-4980-ad50-8050313a0f54.png)
@@ -66,7 +67,8 @@ Pool present
 ![jdss-setup-backup-iscsi-base](https://user-images.githubusercontent.com/21205679/205971464-6fc6aced-f1d3-4163-942e-cfa7330220d6.png)
 
 Virtual IP's present
-![jdss-setup-backup-vip-base](https://user-images.githubusercontent.com/21205679/205971482-21ef462c-d58a-4fb4-8553-65582eac9193.png)
+
+![vip-back](https://github.com/open-e/JovianDSS-Proxmox/assets/21205679/78177aaa-ab7f-490c-b283-2b3abd42574f)
 
 REST API is ON
 ![jdss-doc-enable-rest](https://user-images.githubusercontent.com/21205679/205957343-7d968e14-61e8-4980-ad50-8050313a0f54.png)
