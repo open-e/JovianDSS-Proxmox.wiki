@@ -98,4 +98,4 @@ PING 192.168.21.100 (192.168.21.100) 56(84) bytes of data.
 --- 192.168.21.100 ping statistics ---
 5 packets transmitted, 0 received, 100% packet loss, time 4079ms
 ```
-Possible source of problem might be routing issues, in that case check [network configurations guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration)
+Possible source of problem might be routing issues, in that case check [network configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration)
