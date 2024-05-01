@@ -68,3 +68,34 @@ mkfs.ext3 /dev/mapper/iqn.2021-10.com.open-e:proxmox-content-jdss-Pool-0
 ```
 
 Restart `proxmox` server to make sure that every service is aware of plugin.
+
+## Troubleshooting
+
+### Connectivity issues
+Possible source of failure during start is incorrect network configuration.
+User can verify connectivity by pinging IP addresses specified in `/etc/pve/jdss-Pool-0.yaml` config.
+```bash
+root@pve:~# ping -c 5 192.168.21.100
+```
+In everything is OK `ping` output will look like:
+```
+PING 172.16.0.220 (172.16.0.220) 56(84) bytes of data.
+64 bytes from 192.168.21.100: icmp_seq=1 ttl=64 time=0.258 ms
+64 bytes from 192.168.21.100: icmp_seq=2 ttl=64 time=0.336 ms
+64 bytes from 192.168.21.100: icmp_seq=3 ttl=64 time=0.323 ms
+64 bytes from 192.168.21.100: icmp_seq=4 ttl=64 time=0.357 ms
+64 bytes from 192.168.21.100: icmp_seq=5 ttl=64 time=0.291 ms
+
+--- 192.168.21.100 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4101ms
+rtt min/avg/max/mdev = 0.258/0.313/0.357/0.034 ms
+```
+In case of error
+```
+root@pve:~# ping -c 5 192.168.21.100
+PING 192.168.21.100 (192.168.21.100) 56(84) bytes of data.
+
+--- 192.168.21.100 ping statistics ---
+5 packets transmitted, 0 received, 100% packet loss, time 4079ms
+```
+Possible source of problem might be routing issues, in that case check [network configurations guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration)
