@@ -5,6 +5,8 @@ In case user have multiple JovianDSS storage's configured in *Failover* mode (
 [setup example](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step.pdf) ) and would like to utilize Virtual IPs in his Proxmox.
 User have to make sure that thous Virtual IP are accessible by Proxmox server.
 
+Regarding network configuration of JovianDSS user can check [cluster setup guide](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf) and [Open-E Knowledgebase](https://kb.open-e.com/joviandss-121/)
+
 ## Example
 
 Lets imagine that user have 2 physical networks:
