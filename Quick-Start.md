@@ -35,7 +35,7 @@ Keap in mind that path to this file should be provided in file above in property
 ```yaml
 driver_use_ssl: True
 target_prefix: 'iqn.2021-10.iscsi:'
-jovian_block_size: '64K'
+jovian_block_size: '16K'
 jovian_rest_send_repeats: 3
 rest_api_addresses:
   - '192.168.21.100'
