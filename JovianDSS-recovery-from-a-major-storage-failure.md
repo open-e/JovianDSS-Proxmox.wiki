@@ -46,7 +46,7 @@ joviandss: jdss-Production-node-Pool-0
 ```yaml
 driver_use_ssl: True
 target_prefix: 'iqn.2022-12.production.iscsi:'
-jovian_block_size: '64K'
+jovian_block_size: '16K'
 jovian_rest_send_repeats: 3
 rest_api_addresses:
     - '192.168.21.100'
@@ -92,7 +92,7 @@ joviandss: jdss-Backup-node-Pool-0
 ```yaml
 driver_use_ssl: True
 target_prefix: 'iqn.2022-12.production.iscsi:'
-jovian_block_size: '64K'
+jovian_block_size: '16K'
 jovian_rest_send_repeats: 3
 rest_api_addresses:
     - '192.168.22.100'
