@@ -65,6 +65,7 @@ This config file should be placed according to the path provided in `storage.cfg
 
 ```yaml
 driver_use_ssl: True
+driver_ssl_cert_verify: False
 target_prefix: 'iqn.2021-10.iscsi:'
 jovian_block_size: '16K'
 jovian_rest_send_repeats: 3
@@ -81,7 +82,8 @@ logfile: /var/log/jdss-Pool-0.log
 
 | Option                     | Default value           | Description                                                         |
 |----------------------------|-------------------------|---------------------------------------------------------------------|
-| `driver_use_ssl`           | True                    | Use SSL to send requests to JovianDSS\[1\]                          |
+| `driver_use_ssl`           | True                    | Use TLS/SSL to send requests to JovianDSS\[1\]                      |
+| driver_ssl_cert_verify     | True                    | Verify TLS/SSL certificates of JovianDSS                            |
 | `iscsi_target_prefix`      | iqn.2021-10.iscsi:      | Prefix that will be used to form target name for volume             |
 | `jovian_block_size`        | 16K                     | Block size of a new volume, can be: 16K, 32K, 64K, 128K, 256K, 512K, 1M  |
 | `jovian_rest_send_repeats` | 3                       | Number of times that driver will try to send REST request           |
@@ -136,6 +138,7 @@ And here is 2 `config` files referenced in `storage.cfg` file above:
 `/etc/pve/jdss-Pool-0.yaml`
 ```yaml
 driver_use_ssl: True
+driver_ssl_cert_verify: False
 target_prefix: 'iqn.2021-10.iscsi:'
 jovian_block_size: '16K'
 jovian_rest_send_repeats: 3
@@ -153,6 +156,7 @@ logfile: /var/log/jdss-Pool-0.log
 `/etc/pve/jdss-Pool-1.yaml`
 ```yaml
 driver_use_ssl: True
+driver_ssl_cert_verify: False
 target_prefix: 'iqn.2021-10.iscsi:'
 jovian_block_size: '16K'
 jovian_rest_send_repeats: 3
@@ -191,6 +195,7 @@ joviandss: jdss-Pool-0
 `/etc/pve/jdss-Pool-0.yaml`
 ```yaml
 driver_use_ssl: True
+driver_ssl_cert_verify: False
 target_prefix: 'iqn.2021-10.iscsi:'
 jovian_block_size: '16K'
 jovian_rest_send_repeats: 3
@@ -231,6 +236,7 @@ Provide list of ip's that would be used for multipathing in `rest_api_addresses`
 `/etc/pve/jdss-Pool-0.yaml`
 ```yaml
 driver_use_ssl: True
+driver_ssl_cert_verify: False
 target_prefix: 'iqn.2021-10.iscsi:'
 jovian_block_size: '16K'
 jovian_rest_send_repeats: 3
@@ -245,98 +251,19 @@ thin_provision: True
 loglevel: info
 logfile: /tmp/jdss.log
 ```
-### Proxmox multipathing configuration
+### Proxmox site
 
 Make sure that multipath service is present 
 
 ```bash
 apt install multipath-tools sg3-utils
 ```
-
-Provide necessary configuration to multipath service in `multipath.conf` file at /etc/multipath/conf.d/multipath.conf.
-This config is based on [proxmox recomendations](https://pve.proxmox.com/wiki/ISCSI_Multipath)
-
-```bash
-defaults {
-        polling_interval        2
-        path_selector           "round-robin 0"
-        path_grouping_policy    multibus
-        uid_attribute           ID_SERIAL
-        rr_min_io               100
-        failback                immediate
-        no_path_retry           queue
-        user_friendly_names     yes
-        config_dir              /etc/multipath/conf.d
-}
-
-blacklist {
-        wwid .*
-        devnode "^(ram|raw|loop|fd|md|dm-|sr|scd|st)[0-9]*"
-}
-
-multipaths {
-}
-
-blacklist_exceptions {
-}
-```
-
-Please make sure that your `multipath.conf` contain sections `multipaths`, `blacklist_exceptions` and `user_friendly_name` is ON.
-
-Multipath config might be edited by JovianDSS plugin, please do not edit blocks within comment sections:
-```bash
-# Start of JovianDSS managed block
-        ...
-# End of JovianDSS managed block
-```  
-
-```bash
-defaults {
-        polling_interval        2
-        path_selector           "round-robin 0"
-        path_grouping_policy    multibus
-        uid_attribute           ID_SERIAL
-        rr_min_io               100
-        failback                immediate
-        no_path_retry           queue
-        user_friendly_names     yes
-        config_dir              /etc/multipath/conf.d
-}
-
-blacklist {
-        wwid .*
-        devnode "^(ram|raw|loop|fd|md|dm-|sr|scd|st)[0-9]*"
-}
-
-multipaths {
-# Start of JovianDSS managed block
-      multipath {
-            wwid 26431316533316430
-            alias iqn.2021-10.com.open-e:proxmox-content-volume
-      }
-      multipath {
-            wwid 23939646637633635
-            alias iqn.2022-10.com.open-e:proxmox-content-volume
-      }
-# End of JovianDSS managed block
-}
-
-blacklist_exceptions {
-# Start of JovianDSS managed block
-      wwid 26431316533316430
-      wwid 23939646637633635
-# End of JovianDSS managed block
-}
-```
-
-Ensure multipath is up and running
+Make sure that multipath service running:
 ```bash
 systemctl enable multipathd
 systemctl start multipathd
+systemctl status multipathd
 ```
-
-### Storage.cfg
-Activate feature by setting `1` for `multipath` property in `storage.cfg` 
 
 ### Content volume
 
@@ -398,17 +325,3 @@ systemctl restart pvedaemon
 ### Clustering
 
 Plugin have to be installed and configured on all nodes in cluster.
-
-
-## Supported features
-
-- [x] Create volume
-- [x] Delete volume
-- [x] Create snapshot
-- [x] Delete snapshot
-- [x] Restore snapshot
-- [x] Create template
-- [x] Delete template
-- [x] ISO support
-- [x] Backup volume
-- [x] Container support
