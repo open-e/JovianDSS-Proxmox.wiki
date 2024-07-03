@@ -1,4 +1,4 @@
-## Upgrading from existing version
+## Updating from existing version
 
 First user is expected to remove previous version
 
@@ -10,10 +10,10 @@ Once old package being remove user can install in the same way as recommended in
 ```bash
 apt install ./open-e-joviandss-proxmox-plugin-<version>.deb
 ```
-*If user is upgrading from version v0.9.6 and earlier to v0.9.7 and newer, user is required to update multipath file and reboot proxmox cluster after updating*
+*If user is updating from version v0.9.6 and earlier to v0.9.7 and newer, user is required to update multipath file and reboot proxmox cluster after updating*
 
 
-## Upgrade issues
+## Issues
 
 ### Multipathing
 
