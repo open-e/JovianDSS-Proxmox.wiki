@@ -251,19 +251,27 @@ thin_provision: True
 loglevel: info
 logfile: /tmp/jdss.log
 ```
-### Proxmox site
+### multipath.conf
 
 Make sure that multipath service is present 
 
 ```bash
 apt install multipath-tools sg3-utils
 ```
-Make sure that multipath service running:
+Make sure that multipath service is running:
 ```bash
 systemctl enable multipathd
 systemctl start multipathd
 systemctl status multipathd
 ```
+Starting with version 0.9.7, the plugin uses the SCSI ID wwid to serve multipath volumes. Because of this, users should avoid blacklisting by wwid:
+
+```
+blacklist {
+        wwid .*
+}
+```
+The user must check their configuration and ensure that such a line is not present. If it is, it must be removed to allow the plugin to work properly with multipath volumes.
 
 ### Content volume
 
