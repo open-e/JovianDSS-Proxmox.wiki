@@ -17,16 +17,31 @@ apt install ./open-e-joviandss-proxmox-plugin-<version>.deb
 
 ### Multipathing
 
-Starting from version 0.9.6 multipath management was simplified.
-Part of multipath config have to be updated by user.
+Starting from version 0.9.6, multipath management has been simplified. However, some parts of the multipath configuration will need to be updated manually by the user. This changes should be done *AFTER* plugin package update.
 
-Please open `/etc/multipath/conf.d/multipath.conf` and remove sections separated by:
+#### Auto-generated section removal
+
+The Auto-generated section refers to a set of multipath configurations added by the JovianDSS Plugin (up to version 0.9.6) 
+and is separated from the rest of the multipath configuration with the commented lines:.
+
 ```
 # Start of JovianDSS managed block
 ...
 # End of JovianDSS managed block
 ```
+In newer versions, the plugin no longer manages multipath volumes through config file. Users should remove this section, as leaving it in place may affect functionality in the future.
 
+#### Disable `wwid` blacklisting
+Starting with version `0.9.7` plugin use SCSI ID `wwid` to serve multipath volumes.
+Because of that user should avoid blacklisting by `wwid`:
+```
+blacklist {
+        wwid .*
+}
+```
+If this configuration is present in your multipath config file, it must be removed.
+
+#### Example
 For example original config file that was manipulated by older version of a plugin:
 ```
 defaults {
