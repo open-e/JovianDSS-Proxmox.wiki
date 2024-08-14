@@ -77,7 +77,6 @@ defaults {
 }
 
 blacklist {
-        wwid .*
         devnode "^(ram|raw|loop|fd|md|dm-|sr|scd|st)[0-9]*"
 }
 
