@@ -101,3 +101,8 @@ multipaths {
 blacklist_exceptions {
 }
 ```
+### `driver_ssl_cert_verify` property
+
+The `driver_ssl_cert_verify` property has been added to the jdssc configuration.
+By default, this property enforces SSL certificate verification when the plugin is configured to connect to JovianDSS over HTTPS.
+To avoid connection failures with untrusted certificates, you can disable this verification by setting the `driver_ssl_cert_verify` flag to `False` in `jdssc` config file.
