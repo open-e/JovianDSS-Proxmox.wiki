@@ -23,6 +23,7 @@ joviandss: jdss-Pool-0
         content_volume_name proxmox-content-jdss-pool-0
         content_volume_size 100
         path /mnt/jdss-Pool-0
+        shared 1
         debug 0
         multipath 0
 ```
