@@ -23,7 +23,7 @@ joviandss: jdss-Pool-0
         content_volume_name proxmox-content-jdss-pool-0
         content_volume_size 100
         path /mnt/jdss-Pool-0
-        shared 1
+        shared 1 # Option is available since v0.9.8
         debug 0
         multipath 0
 ```
@@ -35,6 +35,7 @@ Keap in mind that path to this file should be provided in file above in property
 `/etc/pve/jdss-Pool-0.yaml`
 ```yaml
 driver_use_ssl: True
+driver_ssl_cert_verify: False # Option is available since v0.9.8
 target_prefix: 'iqn.2021-10.iscsi:'
 jovian_block_size: '16K'
 jovian_rest_send_repeats: 3
