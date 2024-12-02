@@ -6,7 +6,7 @@ Download latest `deb` package from [github](https://github.com/open-e/JovianDSS-
 
 Use `apt` package manager to install package.
 ```bash
-apt install ./open-e-joviandss-proxmox-plugin_0.9.9-1.deb
+apt install ./open-e-joviandss-proxmox-plugin_0.9.9-0.deb
 ```
 
 ## Configuring plugin
