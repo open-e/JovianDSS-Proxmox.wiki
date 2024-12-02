@@ -6,7 +6,7 @@ Download latest `deb` package from [github](https://github.com/open-e/JovianDSS-
 
 Use `apt` package manager to install package.
 ```bash
-apt install ./open-e-joviandss-proxmox-plugin_0.9.5-1.deb
+apt install ./open-e-joviandss-proxmox-plugin_0.9.9-1.deb
 ```
 
 ## Configuring plugin
@@ -16,21 +16,21 @@ Add storage pool record to `storage.cfg`. Make sure that option `pool_name` stor
 `/etc/pve/storage.cfg` 
 
 ```
-joviandss: jdss-Pool-0
-        pool_name Pool-0
-        config /etc/pve/jdss-Pool-0.yaml
-        content iso,backup,images,rootdir,vztmpl
-        content_volume_name proxmox-content-jdss-pool-0
-        content_volume_size 100
-        path /mnt/jdss-Pool-0
-        shared 1        # Option is available since v0.9.8
-        debug 0
-        multipath 0
+joviandss: jdss-Pool-0-nfs
+          pool_name Pool-0
+          config /etc/pve/jdss-170.yaml
+          content iso,backup,images,rootdir,vztmpl
+          content_volume_name proxmox-content-jdss-pool-0-nfs
+          content_volume_size 100
+          # option is available since v0.9.9
+          content_volume_type nfs
+          path /mnt/jdss-Pool-0-nfs
+          shared 1
 ```
 
 
 Create a `yaml` file `/etc/pve/jdss-Pool-0.yaml` that contains detailed information on how to connect to your `JovianDSS` server.
-Keap in mind that path to this file should be provided in file above in property `config`.
+keep in mind that path to this file should be provided in file above in property `config`.
 
 `/etc/pve/jdss-Pool-0.yaml`
 ```yaml
@@ -49,27 +49,6 @@ thin_provision: True
 loglevel: info
 logfile: /var/log/jdss-Pool-0.log
 ```
-## Format `content` volume
-
-If `content` being set in `storage.cfg` JovianDSS Proxmox plugin will try to use volume specified as `content_volume_name` in `storage.conf` as a storage for data described in `content` variable.
-
-Activate plugin by listing volumes:
-```bash
-pvesm list jdss-Pool-0
-```
-
-Will output address `/dev/mapper/iqn.2021-10.com.open-e:proxmox-content-jdss-pool-0` for volume `proxmox-content-jdss-Pool-0`.
-```bash
-Unable identify file system type for content storage, if that is a first run, format /dev/mapper/iqn.2021-10.com.open-e:proxmox-content-jdss-Pool-0 to a file system of your choise. at /usr/share/perl5/PVE/Storage/Custom/OpenEJovianDSSPlugin.pm line 1010.
-```
-
-Formatting can be done by calling
-
-```bash
-mkfs.ext3 /dev/mapper/iqn.2021-10.com.open-e:proxmox-content-jdss-Pool-0
-```
-
-Restart `proxmox` server to make sure that every service is aware of plugin.
 
 ## Troubleshooting
 
