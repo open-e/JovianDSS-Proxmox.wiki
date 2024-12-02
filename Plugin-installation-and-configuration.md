@@ -30,15 +30,18 @@ And contains minimal set of information required by perl part to run.
 
 ```
 joviandss: jdss-Pool-0
-        pool_name Pool-0
-        config /etc/pve/jdss-Pool-0.yaml
-        content iso,backup,images,rootdir,vztmpl
-        content_volume_name proxmox-content-jdss-pool-0
-        content_volume_size 100
-        path /mnt/jdss-Pool-0
-        shared 1
-        debug 0
-        multipath 0
+          pool_name Pool-0
+          config /etc/pve/jdss-170.yaml
+          content iso,backup,images,rootdir,vztmpl
+          content_volume_name proxmox-content-jdss-pool-0-nfs
+          content_volume_size 100
+          # option is available since v0.9.9
+          content_volume_type nfs
+          path /mnt/jdss-Pool-0-nfs
+          shared 1
+          debug 0
+          multipath 0
+          disable 0
 ```
 
 | Option                     | Default value                     | Description                                                         |
@@ -46,19 +49,25 @@ joviandss: jdss-Pool-0
 | `pool_name`                | Pool-0                            | Pool name that is going to be used. Must be created in \[1\]        |
 | `config`                   | /etc/pve/jdss-\<pool\_name\>.yaml | Path to `jdssc` configuration file                                  |
 | `content`                  | None                              | List content type that you expect JovianDSS to store. Supported values: iso,backup,images,rootdir,vztmpl |
-| `content_volume_name`	     | proxmox-content-volume-\<pool\_name\>| Dedicated volume that would be used to store content resources. Only lowercase, numbers and symbols - . are allowed |
+| `content_volume_name`      | None                              | Dedicated volume that would be used to store content resources. Only lowercase, numbers and symbols - . are allowed, this field is required |
 | `content_volume_size`      | 100                               | Size of content volume, measured in Gigabytes                       |
+| `content_volume_type`      | 'iscsi'                           | Specifies protocol to use to provide content volume. Available options are `nfs` and `iscsi`. This option is available since version v0.9.9 |
 | `path`                     | /mnt/proxmox-content-jdss-\<pool\_name\> | Location that would be used to mount proxmox dedicated volume |
 | `shared`                   | 0                                 | Migrate flag, setting this flag indicate that plugin support VM and Container migration. It is recommended to enable this flag.|
 | `debug`                    | 0                                 | Debuging flag, place 1 to enable                                    |
 | `multipath`                | 0                                 | Multipath flag, place 1 to enable                                   |
+| `disabled`                 | 0                                 | Flag that instructs Proxmox not to use this storage. Setting this flag will not result in volume deactivation or unmounting |
+
 
 [1] [Can be created by going to JovianDSS Web interface/Storage](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
 
 `content_volume` is a dedicated volume that is responsible for storing `iso`, `vztmpl` and `backup` files created and managed by proxmox.
-This volume gets automaticaly created on the pool `pool_name` and introduced to system as iscsi target.
-User is responsible for maintaining file system of `content_volume`.
-And if user wants to change size or modify this storage in other way, he should address it in `Storage/<pool_name>/iSCSI Targets` section of JovianDSS web UI.
+Plugin will go through configuration options and allocate content volume according to configuration provided in `storage.cfg`.
+This implies that plugin will create `nas-volume` if `NFS` is enabled as protocol or will create `volume` accessible through `iSCSI` if user specify `iscsi` as `content_volume_type`.
+In both cases `content_volume_name` will be used as a name for a new volume.
+User should keep in mind that name space for content volumes are common inside JovianDSS.
+And therefore user cannon have 2 different volumes for `NFS` and `iSCSI` protocols.
+
 
 ### Jdssc config
 
@@ -107,11 +116,11 @@ logfile: /var/log/jdss-Pool-0.log
 
 ### Multiple Pools
 
-Plugin allows proxmox use more then one joviandss `Pool` at a same time.
+Plugin allows proxmox use multiple joviandss `Pool` at a same time.
 To introduce new `Pool` to proxmox user have to duplicate storage section in `storage.cfg`.
 
 Make sure that variables `pool_name`, `path` and `content_volume_name` are different.
-Here is an example of presenting 2 pools `Pool-0` and `Pool-1` to `Proxmox` as 2 independent storages `jdss-Pool-0` and `jdss-Pool-1` using `joviandss` plugin.
+Here is an example of presenting 2 pools `Pool-0` and `Pool-1` to `Proxmox` as 2 independent storage's `jdss-Pool-0` and `jdss-Pool-1` using `joviandss` plugin.
 
 ```
 joviandss: jdss-Pool-0
@@ -119,6 +128,8 @@ joviandss: jdss-Pool-0
         config /etc/pve/jdss-Pool-0.yaml
         content iso,backup,images,rootdir,vztmpl
         content_volume_name proxmox-content-jdss-pool-0
+        # option is available since v0.9.9
+        content_volume_type nfs
         content_volume_size 100
         path /mnt/jdss-Pool-0
         shared 1
@@ -130,6 +141,8 @@ joviandss: jdss-Pool-1
         config /etc/pve/jdss-Pool-1.yaml
         content iso,backup,images,rootdir,vztmpl
         content_volume_name proxmox-content-jdss-pool-1
+        # option is available since v0.9.9
+        content_volume_type nfs
         content_volume_size 100
         path /mnt/jdss-Pool-1
         shared 1
@@ -190,6 +203,8 @@ joviandss: jdss-Pool-0
         config /etc/pve/jdss-Pool-0.yaml
         content iso,backup,images,rootdir,vztmpl
         content_volume_name proxmox-content-jdss-pool-0
+        # option is available since v0.9.9
+        content_volume_type nfs
         content_volume_size 100
         path /mnt/jdss-Pool-0
         shared 1
@@ -215,7 +230,7 @@ loglevel: info
 logfile: /tmp/jdss.log
 ```
 
-He should apply folowing changes:
+He should apply following changes:
 
 ### storage.cfg
 
@@ -228,6 +243,8 @@ joviandss: jdss-Pool-0
         config /etc/pve/jdss-Pool-0.yaml
         content iso,backup,images,rootdir,vztmpl
         content_volume_name proxmox-content-jdss-pool-0
+        # option is available since v0.9.9
+        content_volume_type nfs
         content_volume_size 100
         path /mnt/jdss-Pool-0
         shared 1
@@ -277,15 +294,34 @@ blacklist {
         wwid .*
 }
 ```
-The user must check their configuration and ensure that such a line is not present. If it is, it must be removed to allow the plugin to work properly with multipath volumes.
+The user must check their configuration and ensure that such a line is NOT present. If it is, it must be removed to allow the plugin to work properly with multipath volumes.
+
+Also to avoid unnecessary volumes to be managed by multipath, it is recommended to `blacklist` by vendor. If user choose to do so, he also have to set exception for JovianDSS volumes.
+Example of multipath blacklist and blacklist exception is provided below.
+
+```
+blacklist {
+    device {
+        vendor ".*"
+    }
+}
+
+blacklist_exceptions {
+    device {
+        vendor "SCST_BIO"
+    }
+}
+```
+
 
 ### Content volume
 
-If `content` being set in `storage.cfg` JovianDSS Proxmox plugin will try to use volume specified as `content_volume_name` in `storage.conf` as a storage for
-data described in `content` variable.
-User can create volume `content_volume_name` manually or let JovianDSS plugin create it automatically.
+Content volume is a dedicated volume that is allocated on JovianDSS for storing container templates, backups, iso.
+Since version v0.9.9 plugin provides 2 types of content volumes: `NFS` and `iSCSI`.
+User can create content volume `content_volume_name` manually or let JovianDSS proxmox plugin create it automatically.
 After activation plugin will try to mount content volume to directory specified as `path` in `storage.conf` file.
-If volume was not formatted administrator is expected to format it manually.
+
+`NFS` volume will be mounted straight away, but `iSCSI` volume will require manual formatting.
 
 Plugin will show path of device representation is OS through error message in web interface ![fs-error](pic/fs-error.png)
 
