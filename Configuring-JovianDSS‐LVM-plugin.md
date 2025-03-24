@@ -32,7 +32,7 @@ joviandss-lvm: jdss-Pool-0-lvm
         pool_name Pool-0
         content images,rootdir
         debug 0
-        multipath 1
+        multipath 0
         path /mnt/pve/jdss-Pool-0-lvm
         shared 1
         disable 0
@@ -40,9 +40,9 @@ joviandss-lvm: jdss-Pool-0-lvm
         user_name admin
         user_password admin
         ssl_cert_verify 0
-        control_addresses 172.28.140.170
+        control_addresses 192.168.20.100
         control_port 82
-        data_addresses 192.168.40.100,192.168.50.100
+        data_addresses 192.168.40.100
         data_port 3260
         thin_provisioning 1
         block_size 32K
@@ -71,7 +71,9 @@ joviandss-lvm: jdss-Pool-0-lvm
 | `log_file`                 | /var/log/joviandss/joviandss.log  | Path to log file                   | 
 
 [1] [Can be created by going to JovianDSS Web interface/Storage](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
+
 [2] Can be enabled by going to JovianDSS Web interface/System Settings/REST Access
+
 [3] [Can be created by going to JovianDSS Web interface/Storage](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
 
 [More info about Open-E JovianDSS](http://blog.open-e.com/?s=how+to)
@@ -85,145 +87,112 @@ joviandss-lvm: jdss-Pool-0-lvm
 Plugin allows proxmox use multiple joviandss `Pool` at a same time.
 To introduce new `Pool` to proxmox user have to duplicate storage section in `storage.cfg`.
 
-Make sure that variables `pool_name`, `path` and `content_volume_name` are different.
-Here is an example of presenting 2 pools `Pool-0` and `Pool-1` to `Proxmox` as 2 independent storage's `jdss-Pool-0` and `jdss-Pool-1` using `joviandss` plugin.
+Make sure that variables `pool_name` and `path` are different.
+Here is an example of presenting 2 pools `Pool-0` and `Pool-1` to `Proxmox` as 2 independent storage's `jdss-Pool-0-lvm` and `jdss-Pool-1-lvm` using `joviandss-lvm` plugin.
 
 ```
-joviandss-lvm: jdss-Pool-0
+joviandss-lvm: jdss-Pool-0-lvm
         pool_name Pool-0
-        config /etc/pve/jdss-Pool-0.lvm.yaml
         content images,rootdir
-        path /mnt/pve/jdss-Pool-0
-        shared 1
         debug 0
         multipath 0
+        path /mnt/pve/jdss-Pool-0-lvm
+        shared 1
+        disable 0
+        target_prefix iqn.2012-11.test:
+        user_name admin
+        user_password admin
+        ssl_cert_verify 0
+        control_addresses 192.168.20.100
+        control_port 82
+        data_addresses 192.168.40.100
+        data_port 3260
+        thin_provisioning 1
+        block_size 32K
+        log_file /var/log/joviandss/joviandss.log
 
-joviandss-lvm: jdss-Pool-1
+joviandss-lvm: jdss-Pool-1-lvm
         pool_name Pool-1
-        config /etc/pve/jdss-Pool-1.lvm.yaml
         content images,rootdir
-        path /mnt/pve/jdss-Pool-1
-        shared 1
         debug 0
         multipath 0
+        path /mnt/pve/jdss-Pool-0-lvm
+        shared 1
+        disable 0
+        target_prefix iqn.2012-11.test:
+        user_name admin
+        user_password admin
+        ssl_cert_verify 0
+        control_addresses 192.168.21.100
+        control_port 82
+        data_addresses 192.168.41.100
+        data_port 3260
+        thin_provisioning 1
+        block_size 32K
+        log_file /var/log/joviandss/joviandss.log
 ```
-
-And here is 2 `config` files referenced in `storage.cfg` file above:
-
-`/etc/pve/jdss-Pool-0.yaml`
-```yaml
-driver_use_ssl: True
-driver_ssl_cert_verify: False
-target_prefix: 'iqn.2021-10.iscsi:'
-jovian_block_size: '16K'
-jovian_rest_send_repeats: 3
-rest_api_addresses:
-  - '192.168.21.100'
-rest_api_port: 82
-target_port: 3260
-rest_api_login: 'admin'
-rest_api_password: 'admin'
-thin_provision: True
-loglevel: info
-logfile: /var/log/jdss-Pool-0.log
-```
-
-`/etc/pve/jdss-Pool-1.yaml`
-```yaml
-driver_use_ssl: True
-driver_ssl_cert_verify: False
-target_prefix: 'iqn.2021-10.iscsi:'
-jovian_block_size: '16K'
-jovian_rest_send_repeats: 3
-rest_api_addresses:
-  - '192.168.22.100'
-rest_api_port: 82
-target_port: 3260
-rest_api_login: 'admin'
-rest_api_password: 'admin'
-thin_provision: True
-loglevel: info
-logfile: /var/log/jdss-Pool-1.log
-```
-
 
 ## Multipathing
 
-In order to enable multipathing user should provide a set of modifications to `storage.cfg`, `jdss-Pool-0.yaml` and `multipath.conf`
+In order to enable multipathing user should provide a set of modifications to `storage.cfg` and `multipath.conf`
 
 For instance if user wants to enable multipathing on for storage `jdss-Pool-0` described in config files as:
 
 
 `/etc/pve/storage.cfg`
 ```
-joviandss-lvm: jdss-Pool-0
+joviandss-lvm: jdss-Pool-0-lvm
         pool_name Pool-0
-        config /etc/pve/jdss-Pool-0.yaml
         content images,rootdir
-        path /mnt/jdss-Pool-0
-        shared 1
         debug 0
         multipath 0
-```
-
-`/etc/pve/jdss-Pool-0.yaml`
-```yaml
-driver_use_ssl: True
-driver_ssl_cert_verify: False # Option is available since v0.9.8
-target_prefix: 'iqn.2021-10.iscsi:'
-jovian_block_size: '16K'
-jovian_rest_send_repeats: 3
-rest_api_addresses:
-  - '192.168.21.100'
-rest_api_port: 82
-target_port: 3260
-rest_api_login: 'admin'
-rest_api_password: 'admin'
-thin_provision: True
-loglevel: info
-logfile: /tmp/jdss.log
+        path /mnt/pve/jdss-Pool-0-lvm
+        shared 1
+        disable 0
+        target_prefix iqn.2012-11.test:
+        user_name admin
+        user_password admin
+        ssl_cert_verify 0
+        control_addresses 192.168.20.100
+        control_port 82
+        data_addresses 192.168.40.100
+        data_port 3260
+        thin_provisioning 1
+        block_size 32K
+        log_file /var/log/joviandss/joviandss.log
 ```
 
 User should apply following changes:
 
 ### storage.cfg
 
-Set `multipath` option to `1`
+Set `multipath` option to `1`. And expand data addresses with additional pathways.
+In the example below we expand original `data_addresses 192.168.40.100` with VIP `192.168.50.100`
 
 `/etc/pve/storage.cfg`
 ```
-joviandss: jdss-Pool-0
+joviandss-lvm: jdss-Pool-0-lvm
         pool_name Pool-0
-        config /etc/pve/jdss-Pool-0.yaml
         content images,rootdir
-        path /mnt/jdss-Pool-0
-        shared 1
         debug 0
         multipath 1
+        path /mnt/pve/jdss-Pool-0-lvm
+        shared 1
+        disable 0
+        target_prefix iqn.2012-11.test:
+        user_name admin
+        user_password admin
+        ssl_cert_verify 0
+        control_addresses 192.168.20.100,192.168.30.100
+        control_port 82
+        data_addresses 192.168.40.100,192.168.50.100
+        data_port 3260
+        thin_provisioning 1
+        block_size 32K
+        log_file /var/log/joviandss/joviandss.log
 ```
 
-### jdss-Pool-0.yaml
 
-Provide list of ip's that would be used for multipathing in `rest_api_addresses` property.
-
-`/etc/pve/jdss-Pool-0.yaml`
-```yaml
-driver_use_ssl: True
-driver_ssl_cert_verify: False # Option is available since v0.9.8
-target_prefix: 'iqn.2021-10.iscsi:'
-jovian_block_size: '16K'
-jovian_rest_send_repeats: 3
-rest_api_addresses:
-  - '192.168.21.100'
-  - '192.168.31.100'
-rest_api_port: 82
-target_port: 3260
-rest_api_login: 'admin'
-rest_api_password: 'admin'
-thin_provision: True
-loglevel: info
-logfile: /tmp/jdss.log
-```
 ### multipath.conf
 
 Make sure that multipath service is present 
