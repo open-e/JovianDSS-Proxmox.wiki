@@ -13,8 +13,8 @@ Here is a table that provides comparison of plugin functionality:
 
 | Feature                                    | Original JovianDSS Plugin         | JovianDSS-LVM Plugin                                                |
 |--------------------------------------------|-----------------------------------|---------------------------------------------------------------------|
-| Srotage of iso, vztmpl, backup files       | :white_check_mark:                | :x:                                                                 |
-| Srotage of images, rootdit                 | :white_check_mark:                | :white_check_mark:                                                  |
+| Stotage of iso, vztmpl, backup files       | :white_check_mark:                | :x:                                                                 |
+| Stotage of images, rootdit                 | :white_check_mark:                | :white_check_mark:                                                  |
 | Image/rootdir to JovianDSS volume relation | each image and rootdir file are stored on dedicated volume | there is a single volume for virtual machine that stores all images/rootdir files related to it |
 | Snapshots                                  | Each zfs volume have its own snapshot | All volumes have single snapshot                                |
 | Rollback                                   | Rollback can be done to the latest snapshot only | Rollback can be done to the latest snapshot only     |
