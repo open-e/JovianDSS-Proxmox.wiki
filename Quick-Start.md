@@ -1,4 +1,4 @@
-This guide provides brief description on how to quickly setup JovianDSS-LVM Proxmox plugin on a single proxmox server.
+This guide provides brief description on how to quickly setup JovianDSS-LVM Proxmox VE plugin on a single Proxmox VE machine.
 
 Please note that since version `v0.9.9-1` plugin is enforcing usage of VIP addresses to transfer iscsi data.
 User have to assign VIP addresses to JovianDSS Pool in order to make plugin work.
@@ -16,7 +16,7 @@ Here is a table that provides comparison of plugin functionality:
 | Stotage of iso, vztmpl, backup files       | :white_check_mark:                | :x:                                                                 |
 | Stotage of images, rootdit                 | :white_check_mark:                | :white_check_mark:                                                  |
 | Image/rootdir to JovianDSS volume relation | each image and rootdir file are stored on dedicated volume | there is a single volume for virtual machine that stores all images/rootdir files related to it |
-| Snapshots                                  | Each zfs volume have its own snapshot | All volumes have single snapshot                                |
+| Snapshots                                  | Each zfs volume have its own snapshot | All disk of a virtual machine have have a single snapshot                                |
 | Rollback                                   | Rollback can be done to the latest snapshot only | Rollback can be done to the latest snapshot only     |
 | Clonning                                   | :white_check_mark:                | :white_check_mark:                                                  |
 | Volume movement from one vm to another     | :white_check_mark:                | :x:                                                                 |
