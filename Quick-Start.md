@@ -1,101 +1,84 @@
-This guide provides brief description on how to quickly setup JovianDSS-LVM Proxmox VE plugin on a single Proxmox VE machine.
-
-Please note that since version `v0.9.9-1` plugin is enforcing usage of VIP addresses to transfer iscsi data.
-User have to assign VIP addresses to JovianDSS Pool in order to make plugin work.
-
-
-
-## Overview
-
-Since version 0.9.9-3 multiple plugins are shipped under single debian package.
-Currently there are `joviandss` and `joviandss-lvm` plugins.
-Here is a table that provides comparison of plugin functionality:
-
-| Feature                                    | Original JovianDSS Plugin         | JovianDSS-LVM Plugin                                                |
-|--------------------------------------------|-----------------------------------|---------------------------------------------------------------------|
-| Stotage of iso, vztmpl, backup files       | :white_check_mark:                | :x:                                                                 |
-| Stotage of images, rootdit                 | :white_check_mark:                | :white_check_mark:                                                  |
-| Image/rootdir to JovianDSS volume relation | each image and rootdir file are stored on dedicated volume | there is a single volume for virtual machine that stores all images/rootdir files related to it |
-| Snapshots                                  | Each zfs volume have its own snapshot | All disk of a virtual machine have have a single snapshot                                |
-| Rollback                                   | Rollback can be done to the latest snapshot only | Rollback can be done to the latest snapshot only     |
-| Clonning                                   | :white_check_mark:                | :white_check_mark:                                                  |
-| Volume movement from one vm to another     | :white_check_mark:                | :x:                                                                 |
-| Volume resizing                            | :white_check_mark:                | :white_check_mark:                                                  |
-| VM atomic snapshots                        | :x:                               | :white_check_mark:                                                  |
-
-
-Core difference between them is usage of LVM on top of JovianDSS volumes for `joviandss-lvm` plugin.
-`joviandss` plugin is an old plugin that remains the same and get [configured the same way](https://github.com/open-e/JovianDSS-Proxmox/docs/plugin-installation-and-configuration.md)
-`joviandss-lvm` plugin utilises different aproach to store volumes related to virtual machine.
-Instead if creation of single volume for each proxmox viartual disk, it creates single JovianDSS Zvol for virtula machine or container and allocates virtual disks on this new zvol using LVM.
-This allows user to create 'atomic' snapshots of all disks at once, yet it comes with the price of impossibility to move proxmox virtual disks between machines as linkage between virtual disk and its snapshot will be lost.
+This guide provides brief description on how to quickly setup JovianDSS Proxmox plugin on a single proxmox server.
 
 ## Installing plugin
 
 Download latest `deb` package from [github](https://github.com/open-e/JovianDSS-Proxmox/releases).
 
 Use `apt` package manager to install package.
+
 ```bash
-apt install ./open-e-joviandss-proxmox-plugin_0.9.9-1.deb
+apt install ./open-e-joviandss-proxmox-plugin_0.9.9-0.deb
 ```
-
-This is short a guide on 'joviandss-lvm` plugin installation.
-
-Please note that extended guide for `joviandss-lvm` can be found [here](https://github.com/open-e/JovianDSS-Proxmox/docs/joviandss-lvm-plugin-installation-and-configuration.md)
-
-Configuration guide for original `joviandss` plugin can be found [here](https://github.com/open-e/JovianDSS-Proxmox/docs/plugin-installation-and-configuration.md)
 
 ## Configuring plugin
 
-Add storage pool record to `storage.cfg`. 
-Make sure to pay attention to following options:
-- `pool_name` JovianDSS pool name that will be used to store proxmox volumes
-- `user_name` and `user_password` are credentials that is used to authenticate to JovianDSS REST API 
-- `control_addresses` coma separated list of network address used to send REST commands to JovianDSS
-- `data_addresses` coma separated list of VIP network address assigned to `Pool-0`
+Add storage pool record to `storage.cfg`. Make sure that option `pool_name` stores proper pool name that you are using on your JovianDSS instance.
 
-`/etc/pve/storage.cfg` 
+`/etc/pve/storage.cfg`
 
 ```
-joviandss-lvm: jdss-Pool-0-nfs
-        pool_name Pool-0
-        user_name admin
-        user_password admin
-        content images,rootdir
-        path /mnt/pve/jdss-Pool-0-lvm
-        ssl_cert_verify 0
-        control_addresses 192.168.20.100
-        data_addresses 192.168.40.100
+joviandss: jdss-Pool-0-nfs
+          pool_name Pool-0
+          config /etc/pve/jdss-170.yaml
+          content iso,backup,images,rootdir,vztmpl
+          content_volume_name proxmox-content-jdss-pool-0-nfs
+          content_volume_size 100
+          # option is available since v0.9.9
+          content_volume_type nfs
+          path /mnt/jdss-Pool-0-nfs
+          shared 1
 ```
+Create a yaml file /etc/pve/jdss-Pool-0.yaml that contains detailed information on how to connect to your JovianDSS server. keep in mind that path to this file should be provided in file above in property config.
 
+`/etc/pve/jdss-Pool-0.yaml`
+
+```
+driver_use_ssl: True
+driver_ssl_cert_verify: False # Option is available since v0.9.8
+target_prefix: 'iqn.2021-10.iscsi:'
+jovian_block_size: '16K'
+jovian_rest_send_repeats: 3
+rest_api_addresses:
+  - '192.168.21.100'
+rest_api_port: 82
+target_port: 3260
+rest_api_login: 'admin'
+rest_api_password: 'admin'
+thin_provision: True
+loglevel: info
+logfile: /var/log/jdss-Pool-0.log
+```
 
 ## Troubleshooting
-
 ### Connectivity issues
-Possible source of failure during start is incorrect network configuration.
-User can verify connectivity by pinging IP addresses specified in `/etc/pve/jdss-Pool-0.yaml` config.
-```bash
-root@pve:~# ping -c 3 192.168.21.100
+
+Possible source of failure during start is incorrect network configuration. User can verify connectivity by pinging IP addresses specified in /etc/pve/jdss-Pool-0.yaml config.
+
 ```
-In everything is OK `ping` output will look like:
+root@pve:~# ping -c 5 192.168.21.100
 ```
-root@test2:/etc/network/interfaces.d# ping 192.168.21.100 -c 3
-PING 192.168.21.100 (192.168.21.100) 56(84) bytes of data.
-64 bytes from 192.168.21.100: icmp_seq=1 ttl=64 time=0.152 ms
-64 bytes from 192.168.21.100: icmp_seq=2 ttl=64 time=0.162 ms
-64 bytes from 192.168.21.100: icmp_seq=3 ttl=64 time=0.107 ms
+
+In everything is OK ping output will look like:
+```
+PING 172.16.0.220 (172.16.0.220) 56(84) bytes of data.
+64 bytes from 192.168.21.100: icmp_seq=1 ttl=64 time=0.258 ms
+64 bytes from 192.168.21.100: icmp_seq=2 ttl=64 time=0.336 ms
+64 bytes from 192.168.21.100: icmp_seq=3 ttl=64 time=0.323 ms
+64 bytes from 192.168.21.100: icmp_seq=4 ttl=64 time=0.357 ms
+64 bytes from 192.168.21.100: icmp_seq=5 ttl=64 time=0.291 ms
 
 --- 192.168.21.100 ping statistics ---
-3 packets transmitted, 3 received, 0% packet loss, time 2044ms
-rtt min/avg/max/mdev = 0.107/0.140/0.162/0.023 ms
-
+5 packets transmitted, 5 received, 0% packet loss, time 4101ms
+rtt min/avg/max/mdev = 0.258/0.313/0.357/0.034 ms
 ```
+
 In case of error
 ```
-root@pve:~# ping -c 3 192.168.21.100
+root@pve:~# ping -c 5 192.168.21.100
 PING 192.168.21.100 (192.168.21.100) 56(84) bytes of data.
 
 --- 192.168.21.100 ping statistics ---
-3 packets transmitted, 0 received, 100% packet loss, time 4079ms
+5 packets transmitted, 0 received, 100% packet loss, time 4079ms
 ```
+
 Possible source of problem might be routing issues, in that case check [network configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration)
