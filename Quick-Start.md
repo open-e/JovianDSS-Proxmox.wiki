@@ -23,7 +23,6 @@ joviandss: jdss-Pool-0
         user_password admin
         content images,rootdir
         ssl_cert_verify 0
-        luns_per_target 16
         control_addresses 192.168.21.100
         data_addresses 192.168.41.100
         path /mnt/pve/jdss-Pool-0
