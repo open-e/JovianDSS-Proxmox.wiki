@@ -72,6 +72,12 @@ Install it with the `apt` package manager on every Proxmox VE node in a cluster:
 apt install ./open-e-joviandss-proxmox-plugin_0.10.0.deb
 ```
 
+Restart the pvedaemon service to load the newly installed plugin:
+
+```bash
+systemctl restart pvedaemon
+```
+
 ## Configuration
 
 Next, make Proxmox aware of the plugin.
