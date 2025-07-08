@@ -1,4 +1,4 @@
-This guide shows you how to set up the JovianDSS Proxmox plugin on a single ProxmoxVE server in just a few steps.
+This guide shows you how to set up the JovianDSS Proxmox plugin on a ProxmoxVE cluster in just a few steps.
 
 ## Installing plugin
 
@@ -23,92 +23,92 @@ If you choose to proceed with an insecure connection because the certificate is 
 
 
 ### Create pool
-JovianDSS Proxmox plugin is designed to manage existing `JovianDSS Pool`.
-User have to make sure that at least one `JovianDSS Pool` exists.
-There are many guides on how to create `JovianDSS Pool`, here are some of them:
+The JovianDSS Proxmox plugin manages existing JovianDSS `Pools`.
+You must ensure at least one pool exists.
+For instructions on creating a pool, see:
 
 [Quick Start video](https://youtu.be/QvSFNAg2lhc?feature=shared&t=1358)
 
 [JumpStart Paper Chapter 3](https://www.open-e.com/site_media/download/documents/productguide/JDSS_JumpStart_A4_21112024.pdf)
 
+In this guide, we assume that `Pool-0` already exists and that the Proxmox JovianDSS plugin will manage it.
+
+### Assign VIP to Pool
+
+JovianDSS’s Proxmox plugin creates volumes on the JovianDSS side and exports them over iSCSI.
+It transfers iSCSI data only over `VIP` addresses assigned to a JovianDSS 'Pool'.
+To use the plugin, assign at least one `VIP` address to the `Pool` you created or referenced earlier.
+
+See this [video example](https://www.youtube.com/watch?v=iFF9VPKUdTk)
+
+In this guide, we assume you’ve assigned `VIP` 192.168.41.100 to `Pool-0` for iSCSI data transfers.
+
 ## Configuring plugin
 
-Next step is to make Proxmox aware of plugin.
+Next, make Proxmox aware of the plugin.
 
+This step defines an instance of a `storage pool` managed by the JovianDSS Proxmox plugin in the Proxmox VE `storage.cfg` configuration file.
 
-This is done by defining instance of `storage pool` managed by JovianDSS Proxmox plugin in ProxmoxVE `storage.cfg` configuration file.
-
-This can be done by editing configuration file at `/etc/pve/storage.cfg` or by running
-```
-pvesm add joviandss jdss-Pool-0 --pool_name Pool-0 ...
-```
+You can do this by editing `/etc/pve/storage.cfg` or by running `pvesm`.
 
 ### Editing storage.cfg
 
-Each `storage pool` record in ProxmoxVE `storage.cfg` starts with `pool definition` in form of
+Each `storage pool` record in the Proxmox VE `storage.cfg` file starts with a `pool definition` in the form:
 ```
 <type>: <STORAGE_ID>
 ```
-`type` is a name of storage plugin to use. 
-    Should be assigned to `joviandss`.
-`STORAGE_ID` is name of the `storage pool` that will be used in ProxmoxVE UI and CLI.
-    We recommend giving concise name that would be easy to recognize and type.
-    In this guide we will call it `jdss-Pool-0`.
+`type` specifies the storage plugin (set this to `joviandss`).
+`STORAGE_ID` names the `storage pool` as it appears in the Proxmox VE UI and CLI. Choose a concise, easy-to-type name. In this guide, we use `jdss-Pool-0`
 
-After `storage pool` definition goes list of properties that will instruct JovianDSS Proxmox plugin on how to operate.
+List of the plugin properties follows `pool definition`.
+This guide covers a subset of properties to help you quickly set up a connection and begin evaluation. For the complete list of JovianDSS Proxmox plugin properties, see the [configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-configuration).
 
-This guide focuses on limited number of options, that will help user to quickly setup connection and start evaluation.
-To find complete list of JoviaDSS Proxmox plugin properties please check [configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-configuration).
+Below are the minimal list of options to evaluate JovianDSS as a Proxmox VE storage backend.
 
-Here we provide limited list of options that will allow you to start evaluation of JovianDSS as a storage back-end for Proxmox VE.
 
 #### Options
 
-Pool name that is created on the side of the JovianDSS data storage
+Pool name that is created on the side of the JovianDSS data storage:
 ```
 pool_name Pool-0
 ```
 
-REST API user name [mentioned before](#enable-rest-api)
+REST API user name [mentioned before](#enable-rest-api):
 ```
 user_name admin
 ```
 
-REST API user password [mentioned before](#enable-rest-api), please do not forget to set secure password
+REST API user password [mentioned before](#enable-rest-api), please do not forget to set secure password:
 ```
 user_password admin
 ```
 
-Types of data that joviandss plugin will store
-List of content types that JovianDSS Proxmox plugin will store on the side of JovianDSS 
+Types of data that the JovianDSS plugin will store on the JovianDSS side (virtual machine and container disks):
 ```
 content images,rootdir
 ```
 
-Flag that instructs JovianDSS Proxmox plugin to accept self signed certificates.
-That is important because JovianDSS Proxmox plugin always use 'SSL/TLS' to communicate with JovianDSS over `REST API`  
+Flag that instructs the JovianDSS plugin to accept self-signed certificates. The plugin always uses SSL/TLS over the REST API:
 ```
 ssl_cert_verify 0
 ```
 
-Comma separated list of IP addresses that will be used to communicate with JovianDSS over `REST API`
+Comma-separated list of IP addresses used for REST API communication:
 ```
 control_addresses 192.168.21.100
 ```
 
-Comma separated list of `VIP` addresses that will be used by plugin to dynamically configure iSCSI data transfer between Proxmox VE and JovianDSS.
-User have to keep in mind that thous are `VIP` addresses, and have to be assigned to pool specified before.
-In particular case it is 'Pool-0'.
+Comma-separated list of VIP addresses for dynamic iSCSI data transfer between Proxmox VE and JovianDSS. These must be assigned to the referenced pool (Pool-0):
 ```
 data_addresses 192.168.41.100
 ```
 
-Folder on Proxmox VE server that is assigned to plugin
+Folder on the Proxmox VE server assigned to the plugin:
 ```
 path /mnt/pve/jdss-Pool-0
 ```
 
-Indicate that volumes are bound to a single physical server can be accessible/migrated within the Proxmox VE cluser.
+Flag indicating that volumes are bound to a single physical server and can be accessed/migrated within the Proxmox VE cluster:
 ```
 shared 1
 ```
@@ -130,16 +130,17 @@ joviandss: jdss-Pool-0
 
 ### Running pvesm
 
-Same results can be achieved by running `pvesm` with plugin configuration options provided as cli arguments:
+You can achieve the same configuration by passing plugin options directly to `pvesm` as CLI arguments:
 
 ```bash
-pvesm add joviandss jdss-Pool-0-cmd --pool_name Pool-0 --user_name admin --user_password admin --content images,rootdir --ssl_cert_verify 0 --control_addresses 192.168.21.100 --data_addresses 192.168.41.100 --path /mnt/pve/jdss-Pool-0 --shared 1
+pvesm add joviandss jdss-Pool-0-cmd --pool_name Pool-0 --user_name admin --user_password <your_password> --content images,rootdir --ssl_cert_verify 0 --control_addresses 192.168.21.100 --data_addresses 192.168.41.100 --path /mnt/pve/jdss-Pool-0 --shared 1
 ```
+Replace <your_password> with your secure password.
 
 [More about ProxmoxVE storage configuration can be found here](https://pve.proxmox.com/wiki/Storage)
 
-
 [More about JovianDSS Proxmox plugin configuration can be found here](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-configuration)
+
 
 ## Troubleshooting
 ### Connectivity issues
@@ -172,5 +173,4 @@ PING 192.168.21.100 (192.168.21.100) 56(84) bytes of data.
 --- 192.168.21.100 ping statistics ---
 5 packets transmitted, 0 received, 100% packet loss, time 4079ms
 ```
-
-Possible source of problem might be routing issues, in that case check [network configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration)
+Possible source of issues: routing problems. If you encounter connectivity issues, check the [network configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration)
