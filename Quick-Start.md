@@ -2,11 +2,9 @@ This guide shows you how to set up the JovianDSS Proxmox plugin on a single Prox
 
 ## Installing plugin
 
-Download latest `deb` package from [github](https://github.com/open-e/JovianDSS-Proxmox/releases).
+Download the latest `deb` package from [JovianDSS Proxmox plugin GitHub release page](https://github.com/open-e/JovianDSS-Proxmox/releases).
 
-Install the package using the `apt` package manager.
-
-
+Install it with the `apt` package manager:
 ```bash
 apt install ./open-e-joviandss-proxmox-plugin_0.10.0.deb
 ```
@@ -14,17 +12,15 @@ apt install ./open-e-joviandss-proxmox-plugin_0.10.0.deb
 ## JovianDSS preparation
 
 ### Enable REST API
-Make sure that `REST` services is enabled on JovianDSS storage.
-`REST` configuration can be found at `System Settings->Administration`
-Set user name and password for `REST` API access.
-In following guide we will use user:`admin` and password:`admin`.
-We believe in user wisdom to set more secure password at the very beginning. 
+Ensure `REST` services are enabled on your JovianDSS storage.
+You’ll find the REST settings under `System Settings > Administration`.
+Configure a username and password for REST API access.
+This guide uses admin/admin, but choose a stronger password at setup.
 
-Default property of JovianDSS REST API port is `82`.
-Following guide assumes that user leaves default port untouched.
-Communication with JovianDSS over REST API is done using SSL/TLS only.
-Changing port number will not affect type of connection.
-To overcome error: `certificate is not trusted because it is self-signed`, use `ssl_cert_verify` property [described in following section](#options) 
+By default, the JovianDSS `REST API` listens on port 82, and this guide assumes you retain that setting.
+The `REST API` communicates over `SSL/TLS` only, so changing the port won’t switch to an unencrypted connection.
+If you choose to proceed with an insecure connection because the certificate is self-signed, disable certificate verification by setting the `ssl_cert_verify` property to `0`, see [Options](#options)
+
 
 ### Create pool
 JovianDSS Proxmox plugin is designed to manage existing `JovianDSS Pool`.
