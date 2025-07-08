@@ -1,14 +1,5 @@
 This guide shows you how to set up the JovianDSS Proxmox plugin on a ProxmoxVE cluster in just a few steps.
 
-## Installing plugin
-
-Download the latest `deb` package from [JovianDSS Proxmox plugin GitHub release page](https://github.com/open-e/JovianDSS-Proxmox/releases).
-
-Install it with the `apt` package manager on every node in a cluster:
-```bash
-apt install ./open-e-joviandss-proxmox-plugin_0.10.0.deb
-```
-
 ## JovianDSS preparation
 
 ### Enable REST API
@@ -43,7 +34,45 @@ See this [video example](https://www.youtube.com/watch?v=iFF9VPKUdTk)
 
 In this guide, we assume you’ve assigned `VIP` 192.168.41.100 to `Pool-0` for iSCSI data transfers.
 
-## Configuring plugin
+## Proxmox VE server preparation
+
+### Network check
+
+Ensure that both the `REST API` address and the `VIP` address assigned earlier are accessible from every Proxmox node in your cluster. To test connectivity, run the ping command from each node against the specified addresses.
+
+Test the REST API address:
+```
+root@pve-node1:~# ping -c 5 192.168.21.100
+```
+
+If connectivity is good, you’ll see output similar to:
+
+```
+PING 192.168.21.100 (192.168.21.100) 56(84) bytes of data.
+64 bytes from 192.168.21.100: icmp_seq=1 ttl=64 time=0.258 ms
+64 bytes from 192.168.21.100: icmp_seq=2 ttl=64 time=0.336 ms
+64 bytes from 192.168.21.100: icmp_seq=3 ttl=64 time=0.323 ms
+64 bytes from 192.168.21.100: icmp_seq=4 ttl=64 time=0.357 ms
+64 bytes from 192.168.21.100: icmp_seq=5 ttl=64 time=0.291 ms
+
+--- 192.168.21.100 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4101ms
+rtt min/avg/max/mdev = 0.258/0.313/0.357/0.034 ms
+```
+Possible source of issues: routing problems. If you encounter connectivity issues, check the [Network Configuration Guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration).
+
+**Ensure that both the REST API and VIP addresses are accessible from every node in the cluster.**
+
+### Installation
+
+Download the latest `deb` package from [JovianDSS Proxmox plugin GitHub release page](https://github.com/open-e/JovianDSS-Proxmox/releases).
+
+Install it with the `apt` package manager on every Proxmox VE node in a cluster:
+```bash
+apt install ./open-e-joviandss-proxmox-plugin_0.10.0.deb
+```
+
+## Configuration
 
 Next, make Proxmox aware of the plugin.
 
@@ -143,34 +172,32 @@ Replace <your_password> with your secure password.
 
 
 ## Troubleshooting
+
 ### Connectivity issues
+Possible source of issues: routing problems. If you encounter connectivity issues, check the [Network Configuration Guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration).
 
-Possible source of failure during start is incorrect network configuration. User can verify connectivity by pinging IP addresses specified in /etc/pve/jdss-Pool-0.yaml config.
+### Gathering Logs
+
+Out of the box, the JovianDSS Proxmox plugin writes logs in the `/var/log/joviandss/` folder.
+
+To gather more detailed information on plugin operation, enable debugging by setting the `debug` flag to `1` in the storage pool section of your storage.cfg file:
 
 ```
-root@pve:~# ping -c 5 192.168.21.100
+debug 1
 ```
 
-In everything is OK ping output will look like:
-```
-PING 192.168.21.100 (172.16.0.220) 56(84) bytes of data.
-64 bytes from 192.168.21.100: icmp_seq=1 ttl=64 time=0.258 ms
-64 bytes from 192.168.21.100: icmp_seq=2 ttl=64 time=0.336 ms
-64 bytes from 192.168.21.100: icmp_seq=3 ttl=64 time=0.323 ms
-64 bytes from 192.168.21.100: icmp_seq=4 ttl=64 time=0.357 ms
-64 bytes from 192.168.21.100: icmp_seq=5 ttl=64 time=0.291 ms
+With debugging enabled, the plugin configuration dump will include the debug line, for example:
 
---- 192.168.21.100 ping statistics ---
-5 packets transmitted, 5 received, 0% packet loss, time 4101ms
-rtt min/avg/max/mdev = 0.258/0.313/0.357/0.034 ms
 ```
-
-In case of error
+joviandss: jdss-Pool-0
+        pool_name Pool-0
+        user_name admin
+        user_password admin
+        content images,rootdir
+        ssl_cert_verify 0
+        control_addresses 192.168.21.100
+        data_addresses 192.168.41.100
+        path /mnt/pve/jdss-Pool-0
+        shared 1
+        debug 1
 ```
-root@pve:~# ping -c 5 192.168.21.100
-PING 192.168.21.100 (192.168.21.100) 56(84) bytes of data.
-
---- 192.168.21.100 ping statistics ---
-5 packets transmitted, 0 received, 100% packet loss, time 4079ms
-```
-Possible source of issues: routing problems. If you encounter connectivity issues, check the [network configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration)
