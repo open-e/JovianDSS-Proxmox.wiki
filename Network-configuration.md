@@ -38,7 +38,7 @@ iface vmbr0 inet static
         up /sbin/ip route add 192.168.21.100 dev vmbr0
         down /sbin/ip route add 192.168.21.100 dev vmbr0
 
-iface vmbr0 inet static
+iface vmbr1 inet static
         up /sbin/ip route add 192.168.31.100 dev vmbr1
         down /sbin/ip route add 192.168.31.100 dev vmbr1
 ```
