@@ -4,7 +4,7 @@ This guide shows you how to set up the JovianDSS Proxmox plugin on a ProxmoxVE c
 
 Download the latest `deb` package from [JovianDSS Proxmox plugin GitHub release page](https://github.com/open-e/JovianDSS-Proxmox/releases).
 
-Install it with the `apt` package manager:
+Install it with the `apt` package manager on every node in a cluster:
 ```bash
 apt install ./open-e-joviandss-proxmox-plugin_0.10.0.deb
 ```
