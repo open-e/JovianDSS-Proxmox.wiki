@@ -21,9 +21,10 @@ In following guide we will use user:`admin` and password:`admin`.
 We believe in user wisdom to set more secure password at the very beginning. 
 
 Default property of JovianDSS REST API port is `82`.
+Following guide assumes that user leaves default port untouched.
 Communication with JovianDSS over REST API is done using SSL/TLS only.
 Changing port number will not affect type of connection.
-To avoid  
+To overcome error: `certificate is not trusted because it is self-signed`, use `ssl_cert_verify` property [described in following section](#options) 
 
 ### Create pool
 JovianDSS Proxmox plugin is designed to manage existing `JovianDSS Pool`.
@@ -99,20 +100,24 @@ Comma separated list of IP addresses that will be used to communicate with Jovia
 control_addresses 192.168.21.100
 ```
 
+Comma separated list of `VIP` addresses that will be used by plugin to dynamically configure iSCSI data transfer between Proxmox VE and JovianDSS.
+User have to keep in mind that thous are `VIP` addresses, and have to be assigned to pool specified before.
+In particular case it is 'Pool-0'.
 ```
-control_porl 82
-
-        data_addresses 192.168.41.100
-        path /mnt/pve/jdss-Pool-0
-        shared 1
+data_addresses 192.168.41.100
 ```
-[More about ProxmoxVE storage configuration user can find in official documentation](https://pve.proxmox.com/wiki/Storage)
 
-To make Proxmox recognize plugin user have to 
-Add storage pool record to `storage.cfg`. Make sure that option `pool_name` stores proper pool name that you are using on your JovianDSS instance.
+Folder on Proxmox VE server that is assigned to plugin
+```
+path /mnt/pve/jdss-Pool-0
+```
 
-Add storage pool record to `storage.cfg` file.
-`/etc/pve/storage.cfg`
+Indicate that volumes are bound to a single physical server can be accessible/migrated within the Proxmox VE cluser.
+```
+shared 1
+```
+
+Resulting config record should look like:
 
 ```
 joviandss: jdss-Pool-0
@@ -121,11 +126,24 @@ joviandss: jdss-Pool-0
         user_password admin
         content images,rootdir
         ssl_cert_verify 0
-        control_addresses 192.168.21.100
-        data_addresses 192.168.41.100
+        control_addresses 192.168.20.100
+        data_addresses 192.168.40.100
         path /mnt/pve/jdss-Pool-0
         shared 1
 ```
+
+### Running pvesm
+
+Same results can be achieved by running `pvesm` with plugin configuration options provided as cli arguments:
+
+```bash
+pvesm add joviandss jdss-Pool-0-cmd --pool_name Pool-0 --user_name admin --user_password admin --content images,rootdir --ssl_cert_verify 0 --control_addresses 192.168.21.100 --data_addresses 192.168.41.100 --path /mnt/pve/jdss-Pool-0 --shared 1
+```
+
+[More about ProxmoxVE storage configuration can be found here](https://pve.proxmox.com/wiki/Storage)
+
+
+[More about JovianDSS Proxmox plugin configuration can be found here](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-configuration)
 
 ## Troubleshooting
 ### Connectivity issues
