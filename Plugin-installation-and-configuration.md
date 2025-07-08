@@ -69,50 +69,6 @@ User should keep in mind that name space for content volumes are common inside J
 And therefore user cannon have 2 different volumes for `NFS` and `iSCSI` protocols.
 
 
-### Jdssc config
-
-This config file should be placed according to the path provided in `storage.cfg` file mentioned in the section above.
-`joviandss.yaml` provides detailed information on interaction with storage.
-
-```yaml
-driver_use_ssl: True
-driver_ssl_cert_verify: False
-target_prefix: 'iqn.2021-10.iscsi:'
-jovian_block_size: '16K'
-jovian_rest_send_repeats: 3
-rest_api_addresses:
-  - '192.168.21.100'
-rest_api_port: 82
-target_port: 3260
-rest_api_login: 'admin'
-rest_api_password: 'admin'
-thin_provision: True
-loglevel: info
-logfile: /var/log/jdss-Pool-0.log
-```
-
-| Option                     | Default value           | Description                                                         |
-|----------------------------|-------------------------|---------------------------------------------------------------------|
-| `driver_use_ssl`           | True                    | Use TLS/SSL to send requests to JovianDSS\[1\]                      |
-| `driver_ssl_cert_verify`   | True                    | Verify TLS/SSL certificates of JovianDSS                            |
-| `iscsi_target_prefix`      | iqn.2021-10.iscsi:      | Prefix that will be used to form target name for volume             |
-| `jovian_block_size`        | 16K                     | Block size of a new volume, can be: 16K, 32K, 64K, 128K, 256K, 512K, 1M  |
-| `jovian_rest_send_repeats` | 3                       | Number of times that driver will try to send REST request           |
-| `rest_api_addresses`           |                         | Yaml list of IP address of the JovianDSS, only addresses specified here would be used for multipathing, [check for more network related information](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration) |
-| `rest_api_port`             | 82                      | Rest port according to the settings in \[1\]                        |
-| `target_port`              | 3260                    | Port for iSCSI connections                                          |
-| `rest_api_login`                | admin                   | Must be set according to the settings in \[1\]                      |
-| `rest_api_password`             | admin                   | Jovian password \[1\], **should be changed** for security purposes  |
-| `thin_provision`       | False                   | Using thin provisioning for new volumes                             |
-| `loglevel`                 |                         | Logging level. Both `loglvl` and `logfile` have to be specified in order to make logging operational. Possible log levels are: critical, error, warning, info, debug |
-| `logfile`                  |                         | Path to file to store logs.                                         |
-
-
-[1] Can be enabled by going to JovianDSS Web interface/System Settings/REST Access
-
-[2] [Can be created by going to JovianDSS Web interface/Storage](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
-
-[More info about Open-E JovianDSS](http://blog.open-e.com/?s=how+to)
 
 ### Multiple Pools
 
@@ -152,41 +108,6 @@ joviandss: jdss-Pool-1
 
 And here is 2 `config` files referenced in `storage.cfg` file above:
 
-`/etc/pve/jdss-Pool-0.yaml`
-```yaml
-driver_use_ssl: True
-driver_ssl_cert_verify: False
-target_prefix: 'iqn.2021-10.iscsi:'
-jovian_block_size: '16K'
-jovian_rest_send_repeats: 3
-rest_api_addresses:
-  - '192.168.21.100'
-rest_api_port: 82
-target_port: 3260
-rest_api_login: 'admin'
-rest_api_password: 'admin'
-thin_provision: True
-loglevel: info
-logfile: /var/log/jdss-Pool-0.log
-```
-
-`/etc/pve/jdss-Pool-1.yaml`
-```yaml
-driver_use_ssl: True
-driver_ssl_cert_verify: False
-target_prefix: 'iqn.2021-10.iscsi:'
-jovian_block_size: '16K'
-jovian_rest_send_repeats: 3
-rest_api_addresses:
-  - '192.168.22.100'
-rest_api_port: 82
-target_port: 3260
-rest_api_login: 'admin'
-rest_api_password: 'admin'
-thin_provision: True
-loglevel: info
-logfile: /var/log/jdss-Pool-1.log
-```
 
 
 ## Multipathing
@@ -212,23 +133,6 @@ joviandss: jdss-Pool-0
         multipath 0
 ```
 
-`/etc/pve/jdss-Pool-0.yaml`
-```yaml
-driver_use_ssl: True
-driver_ssl_cert_verify: False
-target_prefix: 'iqn.2021-10.iscsi:'
-jovian_block_size: '16K'
-jovian_rest_send_repeats: 3
-rest_api_addresses:
-  - '192.168.21.100'
-rest_api_port: 82
-target_port: 3260
-rest_api_login: 'admin'
-rest_api_password: 'admin'
-thin_provision: True
-loglevel: info
-logfile: /tmp/jdss.log
-```
 
 He should apply following changes:
 
@@ -256,24 +160,7 @@ joviandss: jdss-Pool-0
 
 Provide list of ip's that would be used for multipathing in `rest_api_addresses` property.
 
-`/etc/pve/jdss-Pool-0.yaml`
-```yaml
-driver_use_ssl: True
-driver_ssl_cert_verify: False
-target_prefix: 'iqn.2021-10.iscsi:'
-jovian_block_size: '16K'
-jovian_rest_send_repeats: 3
-rest_api_addresses:
-  - '192.168.21.100'
-  - '192.168.31.100'
-rest_api_port: 82
-target_port: 3260
-rest_api_login: 'admin'
-rest_api_password: 'admin'
-thin_provision: True
-loglevel: info
-logfile: /tmp/jdss.log
-```
+
 ### multipath.conf
 
 Make sure that multipath service is present 
@@ -314,32 +201,7 @@ blacklist_exceptions {
 ```
 
 
-### Content volume
 
-Content volume is a dedicated volume that is allocated on JovianDSS for storing container templates, backups, iso.
-Since version v0.9.9 plugin provides 2 types of content volumes: `NFS` and `iSCSI`.
-User can create content volume `content_volume_name` manually or let JovianDSS proxmox plugin create it automatically.
-After activation plugin will try to mount content volume to directory specified as `path` in `storage.conf` file.
-
-`NFS` volume will be mounted straight away, but `iSCSI` volume will require manual formatting.
-
-Plugin will show path of device representation is OS through error message in web interface ![fs-error](pic/fs-error.png)
-
-Or in command line:
-```bash
-pvesm list jdss-Pool-0
-```
-
-Will output address `/dev/mapper/iqn.2021-10.com.open-e:proxmox-content-jdss-pool-0` for volume `proxmox-content-jdss-Pool-0`.
-```bash
-Unable identify file system type for content storage, if that is a first run, format /dev/mapper/iqn.2021-10.com.open-e:proxmox-content-jdss-Pool-0 to a file system of your choise. at /usr/share/perl5/PVE/Storage/Custom/OpenEJovianDSSPlugin.pm line 1010.
-```
-
-Formatting can be done by calling
-
-```bash
-mkfs.ext3 /dev/mapper/iqn.2021-10.com.open-e:proxmox-content-jdss-Pool-0
-```
 
 ## Installing/Uninstalling
 
@@ -365,9 +227,7 @@ Or by installing it from debian package
 apt install ./open-e-joviandss-proxmox-plugin_0.9.5-1.deb
 ```
 
-Once installation is done, provide configuration.
-
-After installation and configuration restart proxmox service.
+After installation  restart the Proxmox service.
 
 ```bash
 systemctl restart pvedaemon
