@@ -180,7 +180,7 @@ Replace <your_password> with your secure password.
 ## Troubleshooting
 
 ### Connectivity issues
-Possible source of issues: routing problems. If you encounter connectivity issues, check the [Network Configuration Guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration).
+Possible source of issues: routing problems. If you encounter connectivity issues, check the [Network Configuration Guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking).
 
 ### Gathering Logs
 
