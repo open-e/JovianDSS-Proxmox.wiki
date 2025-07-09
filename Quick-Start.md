@@ -30,7 +30,7 @@ JovianDSS’s Proxmox plugin creates volumes on the JovianDSS side and exports t
 It transfers iSCSI data only over `VIP` addresses assigned to a JovianDSS 'Pool'.
 To use the plugin, assign at least one `VIP` address to the `Pool` you created or referenced earlier.
 
-See this [video example](https://www.youtube.com/watch?v=iFF9VPKUdTk)
+See this video [iSCSI Targets Available Through Specific VIPs](https://www.youtube.com/watch?v=iFF9VPKUdTk)
 
 In this guide, we assume you’ve assigned `VIP` 192.168.41.100 to `Pool-0` for iSCSI data transfers.
 
