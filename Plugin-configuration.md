@@ -11,15 +11,27 @@ Please visit [wiki](https://github.com/open-e/JovianDSS-Proxmox/wiki) for more i
 
 ## Configuring
 
-Enabling JovianDSS for `proxmox` require 2 configuration files.
-First is a proxmox storage configuration file that gives basic information about storage.
-And the second is a config used by a minimal joviandss cli `jdssc`.
+All JovianDSS Proxmox plugin configurations are stored in `/etc/pve/storage.cfg` file.
 
-### JovianDSS configuration
+Data storage's get introduced to Proxmox VE and become available to user by defining them as `storage pool` records in `storage.cfg` file.
+`storage pool` record instructs Proxmox VE to initialize driver with name provided as `type` with configurations provided as 'properties' and make it available to user over UI, REST and CLI under the name `STORAGE_ID`.
+Each `storage pool` has form:
 
-Prior to installation please ensure that services mentioned below are enabled on JovianDSS storage:
-1. REST in `System Settings->Administration`
+```
+<type>: <STORAGE_ID>
+        <property> <value>
+        <property> <value>
+        <property>
+        ...
+```
 
+`type` is a name of a storage plugin
+
+`STORAGE_ID` is a name of
+
+`property` is a property name
+
+[More about ProxmoxVE storage configuration can be found here](https://pve.proxmox.com/wiki/Storage)
 
 ### Proxmox config
 
@@ -30,44 +42,55 @@ And contains minimal set of information required by perl part to run.
 
 ```
 joviandss: jdss-Pool-0
-          pool_name Pool-0
-          config /etc/pve/jdss-170.yaml
-          content iso,backup,images,rootdir,vztmpl
-          content_volume_name proxmox-content-jdss-pool-0-nfs
-          content_volume_size 100
-          # option is available since v0.9.9
-          content_volume_type nfs
-          path /mnt/jdss-Pool-0-nfs
-          shared 1
-          debug 0
-          multipath 0
-          disable 0
+        pool_name Pool-0
+        content images,rootdir
+        debug 0
+        multipath 0
+        path /mnt/pve/jdss-Pool-0
+        shared 1
+        disable 0
+        target_prefix iqn.2025-06.proxmox:
+        user_name admin
+        user_password admin
+        ssl_cert_verify 0
+        control_addresses 192.168.21.100
+        control_port 82
+        data_addresses 192.168.41.100
+        data_port 3260
+        thin_provisioning 1
+        luns_per_target 8
+        block_size 32K
+        log_file /var/log/joviandss/joviandss.log
 ```
 
 | Option                     | Default value                     | Description                                                         |
 |----------------------------|-----------------------------------|---------------------------------------------------------------------|
 | `pool_name`                | Pool-0                            | Pool name that is going to be used. Must be created in \[1\]        |
-| `config`                   | /etc/pve/jdss-\<pool\_name\>.yaml | Path to `jdssc` configuration file                                  |
-| `content`                  | None                              | List content type that you expect JovianDSS to store. Supported values: iso,backup,images,rootdir,vztmpl |
-| `content_volume_name`      | None                              | Dedicated volume that would be used to store content resources. Only lowercase, numbers and symbols - . are allowed, this field is required |
-| `content_volume_size`      | 100                               | Size of content volume, measured in Gigabytes                       |
-| `content_volume_type`      | 'iscsi'                           | Specifies protocol to use to provide content volume. Available options are `nfs` and `iscsi`. This option is available since version v0.9.9 |
+| `content`                  | None                              | List content type that you expect JovianDSS to store. Supported values: images,rootdir |
 | `path`                     | /mnt/proxmox-content-jdss-\<pool\_name\> | Location that would be used to mount proxmox dedicated volume |
 | `shared`                   | 0                                 | Migrate flag, setting this flag indicate that plugin support VM and Container migration. It is recommended to enable this flag.|
-| `debug`                    | 0                                 | Debuging flag, place 1 to enable                                    |
+| `debug`                    | 0                                 | Debugging flag, place 1 to enable                                    |
 | `multipath`                | 0                                 | Multipath flag, place 1 to enable                                   |
 | `disabled`                 | 0                                 | Flag that instructs Proxmox not to use this storage. Setting this flag will not result in volume deactivation or unmounting |
-
+| `user_name`                | admin                             | JovianDSS REST user name, must be set according to the settings in \[1\] |
+| `user_password`            | admin                             | JovianDSS REST password \[2\], **should be changed** for security purposes 
+| `ssl_cert_verify`          | 1                                 | Verify TLS/SSL certificates of JovianDSS |
+| `control_addresses`        | None                              | Coma separated list of IP address of the JovianDSS, only addresses specified here would be used for multipathing, [check for more network related information](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration)
+| `control_port `            | 82                                | Rest port according to the settings in \[2\]                        |
+| `data_addresses`           | None                              | Coma separated list of VIP\[3] addresses that will be used to send storage data over iscsi protocol. If none is given controll_addresses will be used. Only VIP addresses are alowed for iSCSI data transfer. Make sure that given addresses are being specified on specific JovianDSS Pool. |
+| `data_port`                | 3260                              | iSCSI target port, 3260 is dafault for JovianDSS |
+| `thin_provisioning`        | 0                                 | Create VM disk as thin. Default is False. |
+| luns_per_target            | 8                                 | Maximum number of volumes that should be attached to a single iSCSI target. |
+| `block_size`               | 16K                               | Block size for newly created volumes           |  
+| `log_file`                 | /var/log/joviandss/joviandss.log  | Path to log file                   | 
 
 [1] [Can be created by going to JovianDSS Web interface/Storage](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
 
-`content_volume` is a dedicated volume that is responsible for storing `iso`, `vztmpl` and `backup` files created and managed by proxmox.
-Plugin will go through configuration options and allocate content volume according to configuration provided in `storage.cfg`.
-This implies that plugin will create `nas-volume` if `NFS` is enabled as protocol or will create `volume` accessible through `iSCSI` if user specify `iscsi` as `content_volume_type`.
-In both cases `content_volume_name` will be used as a name for a new volume.
-User should keep in mind that name space for content volumes are common inside JovianDSS.
-And therefore user cannon have 2 different volumes for `NFS` and `iSCSI` protocols.
+[2] Can be enabled by going to JovianDSS Web interface/System Settings/REST Access
 
+[3] [Can be created by going to JovianDSS Web interface/Storage](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
+
+[More info about Open-E JovianDSS](http://blog.open-e.com/?s=how+to)
 
 
 ### Multiple Pools
