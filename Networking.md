@@ -65,45 +65,82 @@ Regarding network configuration of JovianDSS user can check [cluster setup guide
 In order to check more complex setup like JovianDSS storage configured in *Failover* mode please check [wiki](https://kb.open-e.com/jdss-joviandss-failover-mechanism-technologies-explained_3161.html) and [High Availability Cluster](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step.pdf) 
 
 
+
+
 ## Example
 
-Consider case where Proxmox VE cluster and JovianDSS storage are both attached to 2 physical networks:
+Consider case where Proxmox VE cluster connected and JovianDSS storage are both attached to 3 physical networks:
 
-1. *Net1* 172.28.0.0/16
-2. *Net2* 172.29.0.0/16
+1. *Net1* 172.28.0.0/16 Management/Internet connection
+2. *Net2* 172.29.0.0/16 Data network
+2. *Net2* 172.30.0.0/16 Data network
 
-There are 2 JovianDSS storage's with *Failover* enabled and virtual IP's:
+![3netdiagram](https://github.com/user-attachments/assets/81987cd6-7631-4712-9999-820d313b9988)
 
-- VIP 192.168.21.100 associated with physical interfaces connected to *Net1* 172.28.0.0/16
-- VIP 192.168.31.100 associated with physical interfaces connected to *Net2* 172.29.0.0/16
+There are 2 JovianDSS storage's with *Failover* enabled and `Pool-0` with 3 virtual IP's assigned to it:
+
+- VIP0 192.168.28.100 associated with physical interfaces connected to *Net1* 172.28.0.0/16
+- VIP1 192.168.29.100 associated with physical interfaces connected to *Net2* 172.29.0.0/16
+- VIP2 192.168.30.100 associated with physical interfaces connected to *Net3* 172.30.0.0/16
 
 ![vips-4](https://github.com/user-attachments/assets/fdc717f7-e090-482c-b613-df5f09710e56)
 
-![failover1](https://github.com/open-e/JovianDSS-Proxmox/assets/21205679/834e1dec-8fc8-400b-bf4e-c3422eccf070)
+3 node Proxmox VE cluster with every node having 3 network interfaces connected to physical networks:
 
-And user have a Proxmox server with 2 network interfaces connected to physical networks.
+- *vmbr0* connected to *Net1* associated with virtual bridge vmbr0 with ip 172.28.143.11/16 
+- *vmbr1* connected to *Net2* associated with virtual bridge vmbr1 with ip 172.29.143.11/16 
+- *vmbr2* connected to *Net3* associated with virtual bridge vmbr2 with ip 172.30.143.11/16
 
-- *ens192* connected to *Net1* associated with virtual bridge vmbr0 with ip 172.28.143.11/16 
-- *ens224* connected to *Net2* associated with virtual bridge vmbr1 with ip 172.29.143.11/16 
+User would like to configure storage plugin to restrict data transfer over physical networks `192.168.30.100` and `192.168.29.100`.
+While REST commands should be send over `192.168.28.100` only.
 
-In this configuration JovianDSS Plugin will not be able to communicate with JovianDSS over floating IP out of the box.
-To check it user can use `ping` command from Proxmox side to any virtual IP that user is planing to use.
-If `ping` response is not coming back use have to provide additional network configuration.
-In that case user have to configure routes(on the side of Proxmox) to virtual IP's of JovianDSS.
+Here is example of part of `storage pool` section related to `jdss-Pool-0`  in `storage.cfg` file:
+```
+joviandss: jdss-Pool-0
+        pool_name Pool-0
+        shared 1
+        ...
+        control_addresses 192.168.28.100
+        data_addresses 192.168.29.100,192.168.30.100
+        ...
+```
 
-User can add this lines to `/etc/network/interfaces` file
+Such configurations is very complex and it is recommended to check connectivity of each Proxmox VE server in a cluster and JovianDSS VIP's. 
+```
+root@node1:~# ping -c 5 192.168.28.100
+```
+
+If connectivity is good, you’ll see output similar to:
+```
+PING 192.168.28.100 (192.168.28.100) 56(84) bytes of data.
+64 bytes from 192.168.28.100: icmp_seq=1 ttl=64 time=0.228 ms
+64 bytes from 192.168.28.100: icmp_seq=2 ttl=64 time=0.214 ms
+64 bytes from 192.168.28.100: icmp_seq=3 ttl=64 time=0.186 ms
+64 bytes from 192.168.28.100: icmp_seq=4 ttl=64 time=0.167 ms
+64 bytes from 192.168.28.100: icmp_seq=5 ttl=64 time=0.178 ms
+
+--- 192.168.28.100 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4075ms
+rtt min/avg/max/mdev = 0.167/0.194/0.228/0.022 ms
+```
+
+One of the possible source of connectivity issues is lack of route configuration.
+
+
+Here is example of defining static routes in Proxmox VE though addition of
+`/etc/network/interfaces.d/joviandss_pool_0_vip_routes` file
 
 ```
 iface vmbr0 inet static
-        up /sbin/ip route add 192.168.21.100 dev vmbr0
-        down /sbin/ip route add 192.168.21.100 dev vmbr0
+        up /sbin/ip route add 192.168.28.100 dev vmbr0
+        down /sbin/ip route add 192.168.28.100 dev vmbr0
 
 iface vmbr1 inet static
-        up /sbin/ip route add 192.168.31.100 dev vmbr1
-        down /sbin/ip route add 192.168.31.100 dev vmbr1
-```
-Or add them ass separate file to `/etc/network/interfaces.d/` folder, in that case user have to make sure that this file get `sourced` from within `/etc/network/interface` file.
-That can be achieve by making sure that following line is present in `/etc/network/interface` file.
-```
-source /etc/network/interfaces.d/*
+        up /sbin/ip route add 192.168.29.100 dev vmbr1
+        down /sbin/ip route add 192.168.29.100 dev vmbr1
+
+iface vmbr2 inet static
+        up /sbin/ip route add 192.168.30.100 dev vmbr2
+        down /sbin/ip route add 192.168.30.100 dev vmbr2
+
 ```
