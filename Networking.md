@@ -47,14 +47,15 @@ Virtual IP addresses assigned to the pool must be accessible from the Proxmox VE
 
 ## JovianDSS VIPs
 
-### Adding VIP to JovianDSS `Pool`
-Adding VIP address to JovianDSS Pool is straightforward.
+### Adding a VIP to JovianDSS `Pool`
 
-User have to go to `Storage->Pool->Virtual IPs->Add Virtual IP`
+Adding a virtual IP address to the JovianDSS pool is straightforward.
+
+Navigate to `Storage->Pool->Virtual IPs->Add Virtual IP`
 
 ![vip_select](https://github.com/user-attachments/assets/9519fdc1-4595-4765-b1d7-dca4699923cc)
 
-And define VIP properties and what network interface in should be assigned to.
+Specify the VIP properties—such as its address and netmask—and select the network interface to which it is assigned.
 
 ![vip_add-41](https://github.com/user-attachments/assets/a5554da9-f5ca-4b40-b73d-7690096e324c)
 
