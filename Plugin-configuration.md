@@ -49,7 +49,7 @@ joviandss: jdss-Pool-0
         path /mnt/pve/jdss-Pool-0
         shared 1
         disable 0
-        target_prefix iqn.2025-06.proxmox:
+        target_prefix iqn.2025-06.proxmox
         user_name admin
         user_password admin
         ssl_cert_verify 0
@@ -101,41 +101,57 @@ To introduce new `Pool` to proxmox user have to duplicate storage section in `st
 Make sure that variables `pool_name`, `path` and `content_volume_name` are different.
 Here is an example of presenting 2 pools `Pool-0` and `Pool-1` to `Proxmox` as 2 independent storage's `jdss-Pool-0` and `jdss-Pool-1` using `joviandss` plugin.
 
+
+And here is 2 `config` files referenced in `storage.cfg` file above:
+
 ```
 joviandss: jdss-Pool-0
         pool_name Pool-0
-        config /etc/pve/jdss-Pool-0.yaml
-        content iso,backup,images,rootdir,vztmpl
-        content_volume_name proxmox-content-jdss-pool-0
-        # option is available since v0.9.9
-        content_volume_type nfs
-        content_volume_size 100
-        path /mnt/jdss-Pool-0
-        shared 1
+        content images,rootdir
         debug 0
         multipath 0
+        path /mnt/pve/jdss-Pool-0
+        shared 1
+        disable 0
+        target_prefix iqn.2025-06.proxmox.pool-0
+        user_name admin
+        user_password admin
+        ssl_cert_verify 0
+        control_addresses 192.168.20.100
+        control_port 82
+        data_addresses 192.168.40.100
+        data_port 3260
+        thin_provisioning 1
+        block_size 32K
+        log_file /var/log/joviandss/joviandss.pool-0.log
 
 joviandss: jdss-Pool-1
         pool_name Pool-1
-        config /etc/pve/jdss-Pool-1.yaml
-        content iso,backup,images,rootdir,vztmpl
-        content_volume_name proxmox-content-jdss-pool-1
-        # option is available since v0.9.9
-        content_volume_type nfs
-        content_volume_size 100
-        path /mnt/jdss-Pool-1
-        shared 1
+        content images,rootdir
         debug 0
         multipath 0
+        path /mnt/pve/jdss-Pool-1
+        shared 1
+        disable 0
+        target_prefix iqn.2025-06.proxmox.pool-1
+        user_name admin
+        user_password admin
+        ssl_cert_verify 0
+        control_addresses 192.168.21.100
+        control_port 82
+        data_addresses 192.168.41.100
+        data_port 3260
+        thin_provisioning 1
+        block_size 32K
+        log_file /var/log/joviandss/joviandss.pool-1.log
 ```
 
-And here is 2 `config` files referenced in `storage.cfg` file above:
 
 
 
 ## Multipathing
 
-In order to enable multipathing user should provide a set of modifications to `storage.cfg`, `jdss-Pool-0.yaml` and `multipath.conf`
+In order to enable multipathing user should provide a set of modifications to `storage.cfg` and `multipath.conf`
 
 For instance if user wants to enable multipathing on for storage `jdss-Pool-0` described in config files as:
 
@@ -144,16 +160,23 @@ For instance if user wants to enable multipathing on for storage `jdss-Pool-0` d
 ```
 joviandss: jdss-Pool-0
         pool_name Pool-0
-        config /etc/pve/jdss-Pool-0.yaml
-        content iso,backup,images,rootdir,vztmpl
-        content_volume_name proxmox-content-jdss-pool-0
-        # option is available since v0.9.9
-        content_volume_type nfs
-        content_volume_size 100
-        path /mnt/jdss-Pool-0
-        shared 1
+        content images,rootdir
         debug 0
         multipath 0
+        path /mnt/pve/jdss-Pool-0-lvm
+        shared 1
+        disable 0
+        target_prefix iqn.2025-06.proxmox.pool-0
+        user_name admin
+        user_password admin
+        ssl_cert_verify 0
+        control_addresses 192.168.20.100
+        control_port 82
+        data_addresses 192.168.40.100
+        data_port 3260
+        thin_provisioning 1
+        block_size 32K
+        log_file /var/log/joviandss/joviandss.log
 ```
 
 
@@ -161,27 +184,32 @@ He should apply following changes:
 
 ### storage.cfg
 
-Set `multipath` option to `1`
+Set `multipath` option to `1` and expand data addresses with additional pathways.
+In the example below we expand original `data_addresses 192.168.40.100` with VIP `192.168.50.100`
 
 `/etc/pve/storage.cfg`
 ```
 joviandss: jdss-Pool-0
         pool_name Pool-0
-        config /etc/pve/jdss-Pool-0.yaml
-        content iso,backup,images,rootdir,vztmpl
-        content_volume_name proxmox-content-jdss-pool-0
-        # option is available since v0.9.9
-        content_volume_type nfs
-        content_volume_size 100
-        path /mnt/jdss-Pool-0
-        shared 1
+        content images,rootdir
         debug 0
         multipath 1
+        path /mnt/pve/jdss-Pool-0-lvm
+        shared 1
+        disable 0
+        target_prefix iqn.2025-06.proxmox.pool-0
+        user_name admin
+        user_password admin
+        ssl_cert_verify 0
+        control_addresses 192.168.20.100,192.168.30.100
+        control_port 82
+        data_addresses 192.168.40.100,192.168.50.100
+        data_port 3260
+        thin_provisioning 1
+        block_size 32K
+        log_file /var/log/joviandss/joviandss.log
 ```
 
-### jdss-Pool-0.yaml
-
-Provide list of ip's that would be used for multipathing in `rest_api_addresses` property.
 
 
 ### multipath.conf
