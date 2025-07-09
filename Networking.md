@@ -2,48 +2,48 @@
 
 ## Plugin and Volume DATA
 
-JovianDSS Proxmox plugin allows user to integrate JovianDSS and Proxmox VE allowing user to use Proxmox without any restrictions and to make JovianDSS storage being utilized by Proxmox VE providing user with native experience. And making JovianDSS storage a native part of Proxmox VE ecosystem.
+The JovianDSS Proxmox plugin integrates JovianDSS with Proxmox VE, giving you unrestricted Proxmox functionality while natively leveraging JovianDSS storage as part of the Proxmox VE ecosystem.
 
-Plugin works by managing(allaocating, deleting, snapshotting, reverting volume) volumes on the side of JovianDSS storage and providing access to them to Proxmox VE server over iSCSI.
-Volume data is transferd over addresses provided in `data_addresses` in `storage.cfg` file only.
-Since plugin version 0.10 JovianDSS Proxmox plugin organize iSCSI data transfer through VIP addresses only.
+The plugin manages volumes on the JovianDSS side—allocating, deleting, snapshotting, and reverting them—and exposes those volumes to Proxmox VE over iSCSI.
+Volume data travels only over the VIP addresses specified in `data_addresses` within your `storage.cfg` file.
+Since version 0.10, the plugin routes all iSCSI data transfers exclusively through these VIP addresses.
 
 How it works:
 
-1. User assigns VIP `192.168.41.100` and `192.168.51.100` addresses to the `Pool`, [check following paragraph on how to do it](#joviandss-vips)
-2. User specifies single VIP or multiple VIP's in `storage.cfg` file in property `data_addresses` as coma separated list of IP's:
+1. VIP's addresses allocated (e.g.`192.168.29.100`, `192.168.30.100`) to the JovianDSS `Pool`, [see the JovianDSS VIPs section for details](#joviandss-vips)
+2. The `data_addresses` property in `storage.cfg` lists the VIP addresses allocated to the JovianDSS `Pool` as a comma-separated list (e.g., 192.168.29.100,192.168.30.100):
 ```
 ...
-data_addresses 192.168.41.100,192.168.51.100
+data_addresses 192.168.29.100,192.168.30.100
 ...
 ```
-3. Next time when user creates and starts virtual machine, for example VM 100 with single disk vm-100-disk-0
+3. When a virtual machine is created and started (for example, VM 100 with a single disk `vm-100-disk-0`
 
-    1. Plugin will create iSCSI target `iqn.2025-04.proxmox.joviandss.iscsi:vm-100-0` on the side of JovianDSS and assign VIP's `192.168.41.100` `192.168.51.100` to the target `iqn.2025-04.proxmox.joviandss.iscsi:vm-100-0`.
+    1. The plugin creates an iSCSI target on JovianDSS — `iqn.2025-04.proxmox.joviandss.iscsi:vm-100-0` — and assigns the VIP addresses `192.168.29.100` `192.168.30.100` to the target `iqn.2025-04.proxmox.joviandss.iscsi:vm-100-0`.
     
-    2. Plugin will create iSCSI record
+    2. The plugin creates the corresponding iSCSI record on the Proxmox VE server that is hosting the virtual machine.
 
     ```
     iscsiadm --mode node -p 192.168.41.100 --targetname iqn.2025-04.proxmox.joviandss.iscsi:vm-100-0 -o new
     iscsiadm --mode node -p 192.168.51.100 --targetname iqn.2025-04.proxmox.joviandss.iscsi:vm-100-0 -o new
     ```
-    3. Plugin will login into target
+    3. The plugin logs in to the target.
 
     ```bash
     iscsiadm --mode node -p 192.168.41.100 --targetname iqn.2025-04.proxmox.joviandss.iscsi:vm-100-0 --login
     iscsiadm --mode node -p 192.168.51.100 --targetname iqn.2025-04.proxmox.joviandss.iscsi:vm-100-0 --login
     ```
-Keep in mind that JovianDSS Proxmox plugin does NOT allocate or assign VIP's to JovianDSS `Pool`.
-It only assigns VIP that was already added to the `Pool` to newly created iSCSI targets.
+The JovianDSS Proxmox plugin does not allocate or assign VIP addresses to the JovianDSS `Pool`.
+It only assigns VIP addresses already added to the pool to newly created iSCSI targets.
 
-Because of that, specifying VIP address in `data_addresses` property that have not being assigned to `Pool` before will not result in creation of additional iSCSI target and data transfer path. That is very important for multipath. 
+Specifying VIP addresses in the data_addresses property that have not previously been assigned to the JovianDSS pool does not create additional iSCSI targets or data transfer paths; such addresses are ignored.
 
-Lack of any VIP addresses assigned to `Pool` will result in failure to provide volume to Proxmox VE server over iSCSI:
+If no VIP addresses are assigned to the JovianDSS pool, volume provisioning to the Proxmox VE server over iSCSI fails:
 ```
 TASK ERROR: Unable to identify VIP name for ip's: 192.168.40.100,192.168.40.100. Please make sure that VIP are assigned to the Pool 
 ```
-Also user have to make sure that thous Virtual IP are accessible by Proxmox server.
-Check following section [Routing example](#routing-example) for more information.
+Virtual IP addresses assigned to the pool must be accessible from the Proxmox VE server;
+ see the [Routing example section for details](#routing-example).
 
 ## JovianDSS VIPs
 
