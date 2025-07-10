@@ -1,4 +1,4 @@
-# JovianDSS-Proxmox
+# Configuring
 
 ## Docs
 
@@ -8,13 +8,11 @@ Please visit [wiki](https://github.com/open-e/JovianDSS-Proxmox/wiki) for more i
 3. [Connecting to JovianDSS Virtual IP's on Proxmox](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration)
 
 
-## Configuring
+## Brief Proxmox VE Storage configuration intro
 
-All JovianDSS Proxmox plugin configurations are stored in `/etc/pve/storage.cfg` file.
-
-Data storage's get introduced to Proxmox VE and become available to user by defining them as `storage pool` records in `storage.cfg` file.
-`storage pool` record instructs Proxmox VE to initialize driver with name provided as `type` with configurations provided as 'properties' and make it available to user over UI, REST and CLI under the name `STORAGE_ID`.
-Each `storage pool` has form:
+Proxmox VE’s storage subsystem is built around a plugin architecture.
+And all cluster-wide storage plugin definitions live in a single file: `/etc/pve/storage.cfg`.
+Where each storage `type` represents a plugin that implements a common interface so that the rest of the system can call uniformly.
 
 ```
 <type>: <STORAGE_ID>
@@ -24,20 +22,20 @@ Each `storage pool` has form:
         ...
 ```
 
-`type` is a name of a storage plugin
+`type` specifies the storage plugin (set this to joviandss).
 
-`STORAGE_ID` is a name of
+`STORAGE_ID` names the storage pool as it appears in the Proxmox VE UI and CLI.
 
-`property` is a property name
+`property` and `value` are key-value pairs of property and its value 
+
+The `type` of JovianDSS Proxmox plugin is `joviandss`
 
 [More about ProxmoxVE storage configuration can be found here](https://pve.proxmox.com/wiki/Storage)
 
-### Proxmox config
-
-This config provides brief introduce Open-E JovianDSS plugin to proxmox storage sub-system.
-And contains minimal set of information required by perl part to run.
+## Plugin properties
 
 `/etc/pve/storage.cfg` 
+Here is example of `storage pool` record:
 
 ```
 joviandss: jdss-Pool-0
@@ -48,7 +46,7 @@ joviandss: jdss-Pool-0
         path /mnt/pve/jdss-Pool-0
         shared 1
         disable 0
-        target_prefix iqn.2025-06.proxmox
+        target_prefix iqn.2025-06.proxmox.pool-0
         user_name admin
         user_password admin
         ssl_cert_verify 0
@@ -61,6 +59,52 @@ joviandss: jdss-Pool-0
         block_size 32K
         log_file /var/log/joviandss/joviandss.log
 ```
+
+### pool_name
+
+**Default**: Pool-0
+
+**Type**: *string*
+
+**Required**: `True`
+
+The `pool_name` property specifies the target storage `pool` on the JovianDSS side.
+It is case-sensitive and must exactly match an existing `pool` created via the JovianDSS GUI or CLI before plugin configuration.
+If the specified `pool` does not exist, the plugin fails.
+
+This property is foundational: all resources managed by the plugin (volumes, snapshots, iSCSI targets) are provisioned within the named `pool`.
+
+Never create multiple storage `pool` records with the same `pool_name`, as doing so may cause race conditions and unpredictable behavior.
+
+### content
+
+**Default**: None
+
+**Type**: *string*
+
+**Required**: `True`
+
+**Supported values**: `images` `rootdir`
+
+Specifies the types of content stored on this backed. Since version 0.10.0, the joviandss plugin supports only two formats:
+
+    images — VM disk images
+
+    rootdir — container root-directory disks
+
+### path
+
+**Default**: None
+
+**Type**: *string*
+
+**Required**: `False`
+
+The folder associated with the JovianDSS Proxmox plugin—intended to host disks and resources presented to the Proxmox VE system—remains unused.
+
+Instead, the plugin attaches iSCSI block devices and creates multipath devices as needed; once a block device appears under `/dev/...` on the Proxmox node, the plugin registers it with the Proxmox VE storage subsystem.
+
+
 
 | Option                     | Default value                     | Description                                                         |
 |----------------------------|-----------------------------------|---------------------------------------------------------------------|
