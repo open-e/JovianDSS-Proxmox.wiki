@@ -53,24 +53,22 @@ Adding a virtual IP address to the JovianDSS pool is straightforward.
 
 Navigate to `Storage->Pool->Virtual IPs->Add Virtual IP`
 
-![vip_select](https://github.com/user-attachments/assets/9519fdc1-4595-4765-b1d7-dca4699923cc)
+![vip_select_pool2](https://github.com/user-attachments/assets/94a17f3a-41d5-44b0-8c95-f7931c5846b5)
 
 Specify the VIP properties—such as its address and netmask—and select the network interface to which it is assigned.
 
-![vip_add-41](https://github.com/user-attachments/assets/a5554da9-f5ca-4b40-b73d-7690096e324c)
+![vip_add_pool2](https://github.com/user-attachments/assets/fffb8606-5afa-45d8-9a17-090afae8e786)
 
-To find more information on JovianDSS network configurations please check:
-Regarding network configuration of JovianDSS user can check [cluster setup guide](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf), [Open-E Knowledgebase](https://kb.open-e.com/joviandss-121/) and [iSCSI Targets Available Through Specific VIPs](https://www.youtube.com/watch?v=iFF9VPKUdTk)
-
-
-In order to check more complex setup like JovianDSS storage configured in *Failover* mode please check [wiki](https://kb.open-e.com/jdss-joviandss-failover-mechanism-technologies-explained_3161.html) and [High Availability Cluster](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step.pdf) 
-
-
-
+For detailed information on JovianDSS network configurations, consult the following resources:
+- [JovianDSS Advanced Metro High Avability Cluster Step by Step](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step.pdf) 
+- [JovianDSS Advanced Metro High Avability Cluster Step by Step 2](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
+- [Open-E Knowledgebase](https://kb.open-e.com/joviandss-121/) 
+- [iSCSI Targets Available Through Specific VIPs](https://www.youtube.com/watch?v=iFF9VPKUdTk)
+- [JovianDSS failover mechanism technologies explained](https://kb.open-e.com/jdss-joviandss-failover-mechanism-technologies-explained_3161.html)
 
 ## Example
 
-Consider case where Proxmox VE cluster connected and JovianDSS storage are both attached to 3 physical networks:
+Consider a scenario in which the Proxmox VE cluster and the JovianDSS storage are both attached to three physical networks:
 
 1. *Net1* 172.28.0.0/16 Management/Internet connection
 2. *Net2* 172.29.0.0/16 Data network
@@ -78,70 +76,65 @@ Consider case where Proxmox VE cluster connected and JovianDSS storage are both 
 
 ![3netdiagram](https://github.com/user-attachments/assets/81987cd6-7631-4712-9999-820d313b9988)
 
-There are 2 JovianDSS storage's with *Failover* enabled and `Pool-0` with 3 virtual IP's assigned to it:
+There are two JovianDSS storage nodes with *Failover* enabled, and `Pool-2` has three virtual IP addresses assigned:
 
-- VIP0 192.168.28.100 associated with physical interfaces connected to *Net1* 172.28.0.0/16
-- VIP1 192.168.29.100 associated with physical interfaces connected to *Net2* 172.29.0.0/16
-- VIP2 192.168.30.100 associated with physical interfaces connected to *Net3* 172.30.0.0/16
+- VIP0 192.168.28.102 associated with physical interfaces connected to *Net1* 172.28.0.0/16
+- VIP1 192.168.29.102 associated with physical interfaces connected to *Net2* 172.29.0.0/16
+- VIP2 192.168.30.102 associated with physical interfaces connected to *Net3* 172.30.0.0/16
 
-![vips-4](https://github.com/user-attachments/assets/fdc717f7-e090-482c-b613-df5f09710e56)
+![vips-3-pool2-2](https://github.com/user-attachments/assets/5adf1cf0-fe59-456f-ab74-0170e194069b)
 
-3 node Proxmox VE cluster with every node having 3 network interfaces connected to physical networks:
+A three-node Proxmox VE cluster in which each node has three network interfaces connected to physical networks:
 
 - *vmbr0* connected to *Net1* associated with virtual bridge vmbr0 with ip 172.28.143.11/16 
-- *vmbr1* connected to *Net2* associated with virtual bridge vmbr1 with ip 172.29.143.11/16 
-- *vmbr2* connected to *Net3* associated with virtual bridge vmbr2 with ip 172.30.143.11/16
+- *ens224* connected to *Net2* associated with virtual bridge vmbr1 with ip 172.29.143.11/16 
+- *ens256* connected to *Net3* associated with virtual bridge vmbr2 with ip 172.30.143.11/16
 
-User would like to configure storage plugin to restrict data transfer over physical networks `192.168.30.100` and `192.168.29.100`.
-While REST commands should be send over `192.168.28.100` only.
+Data transfers are restricted to the VIPs 192.168.29.102 and 192.168.30.102, while REST commands use only 192.168.28.102.
 
-Here is example of part of `storage pool` section related to `jdss-Pool-0`  in `storage.cfg` file:
+Example excerpt from the storage pool section for jdss-Pool-2 in the storage.cfg file:
 ```
-joviandss: jdss-Pool-0
-        pool_name Pool-0
+joviandss: jdss-Pool-2
+        pool_name Pool-2
         shared 1
         ...
-        control_addresses 192.168.28.100
-        data_addresses 192.168.29.100,192.168.30.100
+        control_addresses 192.168.28.102
+        data_addresses 192.168.29.102,192.168.30.102
         ...
 ```
 
 Such configurations is very complex and it is recommended to check connectivity of each Proxmox VE server in a cluster and JovianDSS VIP's. 
 ```
-root@node1:~# ping -c 5 192.168.28.100
+root@node1:~# ping -c 5 192.168.28.102
 ```
 
 If connectivity is good, you’ll see output similar to:
 ```
-PING 192.168.28.100 (192.168.28.100) 56(84) bytes of data.
-64 bytes from 192.168.28.100: icmp_seq=1 ttl=64 time=0.228 ms
-64 bytes from 192.168.28.100: icmp_seq=2 ttl=64 time=0.214 ms
-64 bytes from 192.168.28.100: icmp_seq=3 ttl=64 time=0.186 ms
-64 bytes from 192.168.28.100: icmp_seq=4 ttl=64 time=0.167 ms
-64 bytes from 192.168.28.100: icmp_seq=5 ttl=64 time=0.178 ms
+PING 192.168.28.102 (192.168.28.102) 56(84) bytes of data.
+64 bytes from 192.168.28.102: icmp_seq=1 ttl=64 time=0.228 ms
+64 bytes from 192.168.28.102: icmp_seq=2 ttl=64 time=0.214 ms
+64 bytes from 192.168.28.102: icmp_seq=3 ttl=64 time=0.186 ms
+64 bytes from 192.168.28.102: icmp_seq=4 ttl=64 time=0.167 ms
+64 bytes from 192.168.28.102: icmp_seq=5 ttl=64 time=0.178 ms
 
---- 192.168.28.100 ping statistics ---
+--- 192.168.28.102 ping statistics ---
 5 packets transmitted, 5 received, 0% packet loss, time 4075ms
 rtt min/avg/max/mdev = 0.167/0.194/0.228/0.022 ms
 ```
 
-One of the possible source of connectivity issues is lack of route configuration.
+Missing route configuration is a potential cause of connectivity issues.
 
-
-Here is example of defining static routes in Proxmox VE though addition of
-`/etc/network/interfaces.d/joviandss_pool_0_vip_routes` file
-
+Static routes in Proxmox VE are defined by creating the file `/etc/network/interfaces.d/joviandss_pool_2_vip_routes`
 ```
 iface vmbr0 inet static
-        up /sbin/ip route add 192.168.28.100 dev vmbr0
-        down /sbin/ip route add 192.168.28.100 dev vmbr0
+        up /sbin/ip route add 192.168.28.102 dev vmbr0
+        down /sbin/ip route add 192.168.28.102 dev vmbr0
 
-iface vmbr1 inet static
-        up /sbin/ip route add 192.168.29.100 dev vmbr1
-        down /sbin/ip route add 192.168.29.100 dev vmbr1
+iface ens224 inet static
+        up /sbin/ip route add 192.168.29.102 dev ens224
+        down /sbin/ip route add 192.168.29.102 dev ens224
 
-iface vmbr2 inet static
-        up /sbin/ip route add 192.168.30.100 dev vmbr2
-        down /sbin/ip route add 192.168.30.100 dev vmbr2
-
+iface ens256 inet static
+        up /sbin/ip route add 192.168.30.102 dev ens256
+        down /sbin/ip route add 192.168.30.102 dev ens256
 ```
