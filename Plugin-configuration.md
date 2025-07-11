@@ -105,6 +105,38 @@ The folder associated with the JovianDSS Proxmox plugin—intended to host disks
 Instead, the plugin attaches iSCSI block devices and creates multipath devices as needed; once a block device appears under `/dev/...` on the Proxmox node, the plugin registers it with the Proxmox VE storage subsystem.
 
 
+### shared
+
+**Default**: 0
+
+**Type**: *int*
+
+**Required**: `False`
+
+The `shared` property is part of the [Proxmox VE storage system](https://pve.proxmox.com/wiki/Storage)—not the joviandss plugin—and indicates that volumes created on one node are accessible from other nodes.
+
+It has no impact on the plugin’s operation, since all data (volumes and snapshots) resides on the JovianDSS storage from the start.
+
+Its sole purpose is to inform the Proxmox cluster that VMs and containers can be migrated across nodes.
+
+To enable the `shared` property, set it to `1`.
+
+### multipath
+
+**Default**: 0
+
+**Type**: *int*
+
+**Required**: `False`
+
+After enabling multipathing with `multipath 1`, any volume attached thereafter is presented as a multipath device only on the node where Proxmox attaches it. During live migration, the device may briefly appear on both the source and target nodes, but Proxmox guarantees it won’t be attached to more than one node at a time outside of migration.
+Changes to multipath or additions to data_addresses take effect only on VM/container startup:
+- VMs or containers started with `multipath 0` continue using direct iSCSI devices. To enable multipathing for a running VM/container, fully deactivate it (Full stop) and then start it again.
+- Adding a new [data_address](#data_address) does not add paths to running multipath devices; the VM/container must undergo the same full deactivate–activate cycle to pick up the new path.
+
+The plugin interacts with multipath devices but does not configure the host’s multipath services.
+Ensure the multipathd service is enabled and its configuration complies with the JovianDSS Proxmox plugin requirements.
+
 
 | Option                     | Default value                     | Description                                                         |
 |----------------------------|-----------------------------------|---------------------------------------------------------------------|
@@ -112,7 +144,6 @@ Instead, the plugin attaches iSCSI block devices and creates multipath devices a
 | `content`                  | None                              | List content type that you expect JovianDSS to store. Supported values: images,rootdir |
 | `path`                     | /mnt/proxmox-content-jdss-\<pool\_name\> | Location that would be used to mount proxmox dedicated volume |
 | `shared`                   | 0                                 | Migrate flag, setting this flag indicate that plugin support VM and Container migration. It is recommended to enable this flag.|
-| `debug`                    | 0                                 | Debugging flag, place 1 to enable                                    |
 | `multipath`                | 0                                 | Multipath flag, place 1 to enable                                   |
 | `disabled`                 | 0                                 | Flag that instructs Proxmox not to use this storage. Setting this flag will not result in volume deactivation or unmounting |
 | `user_name`                | admin                             | JovianDSS REST user name, must be set according to the settings in \[1\] |
@@ -124,7 +155,8 @@ Instead, the plugin attaches iSCSI block devices and creates multipath devices a
 | `data_port`                | 3260                              | iSCSI target port, 3260 is dafault for JovianDSS |
 | `thin_provisioning`        | 0                                 | Create VM disk as thin. Default is False. |
 | luns_per_target            | 8                                 | Maximum number of volumes that should be attached to a single iSCSI target. |
-| `block_size`               | 16K                               | Block size for newly created volumes           |  
+| `block_size`               | 16K                               | Block size for newly created volumes           |
+| `debug`                    | 0                                 | Debugging flag, place 1 to enable                                    |  
 | `log_file`                 | /var/log/joviandss/joviandss.log  | Path to log file                   | 
 
 [1] [Can be created by going to JovianDSS Web interface/Storage](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
