@@ -130,12 +130,14 @@ To enable the `shared` property, set it to `1`.
 **Required**: `False`
 
 After enabling multipathing with `multipath 1`, any volume attached thereafter is presented as a multipath device only on the node where Proxmox attaches it. During live migration, the device may briefly appear on both the source and target nodes, but Proxmox guarantees it won’t be attached to more than one node at a time outside of migration.
-Changes to multipath or additions to data_addresses take effect only on VM/container startup:
+
+Changes to multipath or additions to [data_addresses](#data_addresses) take effect only after a full deactivate–activate cycle of the VM/container:
 - VMs or containers started with `multipath 0` continue using direct iSCSI devices. To enable multipathing for a running VM/container, fully deactivate it (Full stop) and then start it again.
-- Adding a new [data_address](#data_address) does not add paths to running multipath devices; the VM/container must undergo the same full deactivate–activate cycle to pick up the new path.
+- VMs or containers started with `multipath 1` continue using multipath block devices. To disable multipathing, perform the same full deactivate–activate cycle, setting `multipath 0` before reactivation.
+- Adding a new [data_address](#data_address) does not add paths to running multipath devices, and removing an existing [data_address](#data_address) does not remove paths from them. The VM/container must undergo the full deactivate–activate cycle for the multipath configuration to pick up any additions or removals in data_addresses.
 
 The plugin interacts with multipath devices but does not configure the host’s multipath services.
-Ensure the multipathd service is enabled and its configuration complies with the JovianDSS Proxmox plugin requirements.
+Ensure the `multipathd` service is enabled and its configuration complies with the JovianDSS Proxmox plugin requirements.
 
 
 | Option                     | Default value                     | Description                                                         |
