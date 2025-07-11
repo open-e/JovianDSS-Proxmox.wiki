@@ -1,0 +1,1 @@
+This page was renamed, please see: [Plugin configuration](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration)
