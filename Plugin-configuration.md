@@ -139,6 +139,21 @@ Changes to multipath or additions to [data_addresses](#data_addresses) take effe
 The plugin interacts with multipath devices but does not configure the host’s multipath services.
 Ensure the `multipathd` service is enabled on every node in a cluster and its configuration complies with the JovianDSS Proxmox plugin requirements.
 
+### disabled
+
+**Default**: 0
+
+**Type**: *int*
+
+**Required**: `False`
+
+When set to 1, the storage entry remains in the cluster configuration but is effectively taken “offline”:
+- Proxmox will skip mounting or activating that storage on any node.
+- The storage no longer appears in individual node listings, though it stays visible under `Datacenter` → `Storage`.
+- Backups, live-migrations, clones, snapshot jobs, replication tasks, etc., will all ignore this storage.
+- Ideal for planned maintenance or testing: you can disable it temporarily without deleting the definition.
+- Editing out (commenting) the 'storage pool' section risks having your configuration removed by the GUI or the API. Using disable preserves the entry and its metadata safely.
+
 
 | Option                     | Default value                     | Description                                                         |
 |----------------------------|-----------------------------------|---------------------------------------------------------------------|
