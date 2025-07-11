@@ -155,6 +155,19 @@ When set to 1, the storage entry remains in the cluster configuration but is eff
 - Editing out (commenting) the 'storage pool' section risks having your configuration removed by the GUI or the API. Using disable preserves the entry and its metadata safely.
 
 
+### user_name
+
+**Default**: admin
+
+**Type**: *string*
+
+**Required**: `True`
+
+The rest_api_user property specifies the JovianDSS REST API username the plugin uses for authentication and command execution. Configure this user in the JovianDSS web UI under the REST API settings. For details, see:
+- [Quick Start: Enabling the REST API](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start#enable-rest-api)
+- [Advanced Metro HA Cluster Step-by-Step (2-rings)](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
+
+
 | Option                     | Default value                     | Description                                                         |
 |----------------------------|-----------------------------------|---------------------------------------------------------------------|
 | `pool_name`                | Pool-0                            | Pool name that is going to be used. Must be created in \[1\]        |
