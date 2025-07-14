@@ -201,6 +201,59 @@ Check following JovianDSS guides:
 - [Setting a custom HTTPS certificate](https://www.open-e.com/support-and-services/academy/video-tutorials/video/setting-a-custom-https-certificate/)
 - [HTTPS certificate regeneration](https://kb.open-e.com/jdss-https-certificate-regeneration_3121.html)
 
+### control_addresses
+
+**Default**: None
+
+**Type**: *string*
+
+**Required**: `True`
+
+A comma-separated list of IP addresses used to send REST requests to JovianDSS.
+The plugin cycles through these addresses in round-robin fashion—retrying up to three times before giving up on a command.
+If [data_addresses](#data_addresses) is not specified, the plugin falls back to using `control_addresses` for iSCSI data transfer.
+
+
+### control_port
+
+**Default**: 82
+
+**Type**: *int*
+
+**Required**: `False`
+
+Specifies the TCP port used for REST commands to JovianDSS over all entries in [control_addresses](#controll_addresses).
+JovianDSS accepts connections only over SSL/TLS; changing this port does not alter the protocol.
+
+
+### data_addresses
+
+**Default**: None
+
+**Type**: *string*
+
+**Required**: `False`
+
+A comma-separated list of Virtual IP addresses used for iSCSI data transfer.
+Assigning non-VIP addresses to the `data_addresse`s property causes VM/container startup to fail.
+
+If data_addresses is not specified, the plugin falls back to using control_addresses.
+
+VIPs must be preassigned to the specified JovianDSS `pool`; dedicated data addresses are strongly recommended.
+For more information, see the [Networking](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking#plugin-networking) guide.
+
+
+### data_port
+
+**Default**: 3260
+
+**Type**: *int*
+
+**Required**: `False`
+
+Specifies the TCP port for iSCSI data connections to all entries in [data_addresses](#data_addresses).
+If not set, the default port 3260 is used.
+
 
 | Option                     | Default value                     | Description                                                         |
 |----------------------------|-----------------------------------|---------------------------------------------------------------------|
