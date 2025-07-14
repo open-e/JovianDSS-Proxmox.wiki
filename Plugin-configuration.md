@@ -254,36 +254,75 @@ For more information, see the [Networking](https://github.com/open-e/JovianDSS-P
 Specifies the TCP port for iSCSI data connections to all entries in [data_addresses](#data_addresses).
 If not set, the default port 3260 is used.
 
+### thin_provisioning
 
-| Option                     | Default value                     | Description                                                         |
-|----------------------------|-----------------------------------|---------------------------------------------------------------------|
-| `pool_name`                | Pool-0                            | Pool name that is going to be used. Must be created in \[1\]        |
-| `content`                  | None                              | List content type that you expect JovianDSS to store. Supported values: images,rootdir |
-| `path`                     | /mnt/proxmox-content-jdss-\<pool\_name\> | Location that would be used to mount proxmox dedicated volume |
-| `shared`                   | 0                                 | Migrate flag, setting this flag indicate that plugin support VM and Container migration. It is recommended to enable this flag.|
-| `multipath`                | 0                                 | Multipath flag, place 1 to enable                                   |
-| `disabled`                 | 0                                 | Flag that instructs Proxmox not to use this storage. Setting this flag will not result in volume deactivation or unmounting |
-| `user_name`                | admin                             | JovianDSS REST user name, must be set according to the settings in \[1\] |
-| `user_password`            | admin                             | JovianDSS REST password \[2\], **should be changed** for security purposes 
-| `ssl_cert_verify`          | 1                                 | Verify TLS/SSL certificates of JovianDSS |
-| `control_addresses`        | None                              | Coma separated list of IP address of the JovianDSS, only addresses specified here would be used for multipathing, [check for more network related information](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration)
-| `control_port `            | 82                                | Rest port according to the settings in \[2\]                        |
-| `data_addresses`           | None                              | Coma separated list of VIP\[3] addresses that will be used to send storage data over iscsi protocol. If none is given controll_addresses will be used. Only VIP addresses are alowed for iSCSI data transfer. Make sure that given addresses are being specified on specific JovianDSS Pool. |
-| `data_port`                | 3260                              | iSCSI target port, 3260 is dafault for JovianDSS |
-| `thin_provisioning`        | 0                                 | Create VM disk as thin. Default is False. |
-| luns_per_target            | 8                                 | Maximum number of volumes that should be attached to a single iSCSI target. |
-| `block_size`               | 16K                               | Block size for newly created volumes           |
-| `debug`                    | 0                                 | Debugging flag, place 1 to enable                                    |  
-| `log_file`                 | /var/log/joviandss/joviandss.log  | Path to log file                   | 
+**Default**: `0`
 
-[1] [Can be created by going to JovianDSS Web interface/Storage](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
+**Type**: *boolean*
 
-[2] Can be enabled by going to JovianDSS Web interface/System Settings/REST Access
+**Required**: `False`
 
-[3] [Can be created by going to JovianDSS Web interface/Storage](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
+Controls whether new volumes on the JovianDSS side are thin-provisioned.
 
-[More info about Open-E JovianDSS](http://blog.open-e.com/?s=how+to)
+This setting does not affect existing volumes.
+When `thin_provisioning 1`, only volumes created thereafter are provisioned as thin — no capacity is pre-allocated.
+Storage is dynamically allocated from the hosting JovianDSS `pool` up to the size specified at creation or resize.
 
+### luns_per_target
+
+**Default**: `8`
+
+**Type**: *int*
+
+**Required**: `False`
+
+Specifies the maximum number of volumes (LUNs) that can be attached to a single iSCSI target for a given VM or container.
+Targets are named using the format `<target_prefix>:vm-<vmID>-<index>`:
+
+- <target_prefix> is defined by the `target_prefix` property in storage.cfg.
+- <vmID> is the Proxmox VM or container ID.
+- <index> is a sequential number starting at 0.
+
+When a VM or container requires more volumes than `luns_per_target` allows, additional targets are created with the same <vmID> and an incremented <index>.
+
+### block_size
+
+**Default**: `16K`
+
+**Type**: *string*
+
+**Required**: `False`
+
+Specifies the block size for newly created volumes.
+
+Supported values are: 4K, 8K, 16K, 32K, 64K, 128K, 256K, 512K, and 1M.
+
+This setting does not affect volumes created before it is applied.
+
+
+### debug
+
+**Default**: `0`
+
+**Type**: *boolean*
+
+**Required**: `False`
+
+Enables verbose logging of plugin operations to the configured log_file.
+
+
+### log_file
+
+**Default**: `/var/log/joviandss/joviandss.log`
+
+**Type**: *string*
+
+**Required**: `False`
+
+Specifies the filesystem path where the plugin writes its log output. By default, the plugin records basic operational events (e.g., volume creation and deletion). To capture detailed debug information, enable the debug flag. The plugin rotates logs, retaining up to six files of 16 MiB each.
+
+
+## Examples
 
 ### Multiple Pools
 
