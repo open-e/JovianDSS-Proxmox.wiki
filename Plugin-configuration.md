@@ -163,9 +163,43 @@ When set to 1, the storage entry remains in the cluster configuration but is eff
 
 **Required**: `True`
 
-The rest_api_user property specifies the JovianDSS REST API username the plugin uses for authentication and command execution. Configure this user in the JovianDSS web UI under the REST API settings. For details, see:
+The `user_name` property specifies the JovianDSS REST API user name the plugin uses for authentication and command execution.
+Configure it in the JovianDSS web UI under the REST API settings. For details, see:
 - [Quick Start: Enabling the REST API](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start#enable-rest-api)
 - [Advanced Metro HA Cluster Step-by-Step (2-rings)](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
+
+
+### user_password
+
+**Default**: None
+
+**Type**: *string*
+
+**Required**: `True`
+
+The `user_password` property specifies the JovianDSS REST API password the plugin uses for authentication and command execution. Configure it in the JovianDSS web UI under the REST API settings. For details, see:
+- [Quick Start: Enabling the REST API](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start#enable-rest-api)
+- [Advanced Metro HA Cluster Step-by-Step (2-rings)](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
+
+
+### ssl_cert_verify
+
+**Default**: `1`
+
+**Type**: *int*
+
+**Required**: `False`
+
+Controls the strictness of SSL/TLS certificate verification for connections from Proxmox to JovianDSS.
+
+By default, strict verification is enabled (`ssl_cert_verify 1`), ensuring only certificates the server considers secure are accepted.
+
+To permit self-signed or otherwise `untrusted` certificates (commonly useful during initial evaluation), set `ssl_cert_verify 0`.
+
+
+Check following JovianDSS guides:
+- [Setting a custom HTTPS certificate](https://www.open-e.com/support-and-services/academy/video-tutorials/video/setting-a-custom-https-certificate/)
+- [HTTPS certificate regeneration](https://kb.open-e.com/jdss-https-certificate-regeneration_3121.html)
 
 
 | Option                     | Default value                     | Description                                                         |
