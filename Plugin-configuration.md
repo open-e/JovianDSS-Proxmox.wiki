@@ -324,57 +324,106 @@ Specifies the filesystem path where the plugin writes its log output. By default
 
 ## Examples
 
+### Single record
+
+Here is example of `storage.cfg` file with 4 `storage pool` records related to `dir` plugin, `lvmthin` plugin and `joviandss` plugin.
+Instance of `joviandss` driver holds id `jdss-Pool-0`
+```
+dir: local
+        path /var/lib/vz
+        content iso,backup,vztmpl
+
+lvmthin: local-lvm
+        thinpool data
+        vgname pve
+        content rootdir,images
+
+joviandss: jdss-Pool-0
+        pool_name Pool-0
+        content rootdir,images
+        control_addresses 192.168.28.100
+        control_port 82
+        data_addresses 192.168.29.100,192.168.30.100
+        debug 1
+        luns_per_target 8
+        shared 1
+        ssl_cert_verify 0
+        thin_provisioning 1
+        user_name admin
+        user_password admin
+        disable 0
+```
+
+The storage plugin instance jdss-Pool-0 is configured as follows:
+
+- **Pool**: Pool-0 on the JovianDSS side
+
+- **Content types**: rootdir, images (container root-dir disks and VM disk images)
+
+- **Control channel**:
+
+        Addresses: 192.168.28.100
+
+        Port: 82
+
+- **Data channel**:
+
+        Addresses: 192.168.29.100, 192.168.30.100 (round-robin fallback; used for iSCSI data transfer)
+
+- **LUNs per target**: 8 volumes per iSCSI target before a new target is allocated
+
+- **Multipathing**: Disabled (multipath 0), so each volume attaches as a single iSCSI device on the node that requests it (no multipath device is presented)
+
+- **Shared storage flag**: Enabled (shared 1), allowing Proxmox to treat these volumes as cluster-wide (required for live migration, though data remains on JovianDSS)
+
+- **SSL certificate verification**: Disabled (ssl_cert_verify 0), permitting self-signed or untrusted certificates
+
+- **Thin provisioning**: Enabled (thin_provisioning 1), so new volumes allocate space on demand rather than reserving full size up-front
+
+- **Debug logging**: Enabled (debug 1), producing verbose logs to the configured log_file
+
+- **Activation state**: Active (disable 0)
+
+- **Credentials**: REST API user admin / password admin
+
+
 ### Multiple Pools
 
-Plugin allows proxmox use multiple joviandss `Pool` at a same time.
-To introduce new `Pool` to proxmox user have to duplicate storage section in `storage.cfg`.
+Multiple JovianDSS `pools` located on the same storage server can be used simultaneously by the Proxmox VE cluster.
+Define each `pool` as separate `storage pool` record in `storage.cfg` and ensure that the `pool_name` and `target_prefix` variables are unique also review the `control_addresses` and `data_addresses` settings to verify that existing network resources are utilized optimally.
 
-Make sure that variables `pool_name`, `path` and `content_volume_name` are different.
-Here is an example of presenting 2 pools `Pool-0` and `Pool-1` to `Proxmox` as 2 independent storage's `jdss-Pool-0` and `jdss-Pool-1` using `joviandss` plugin.
-
-
-And here is 2 `config` files referenced in `storage.cfg` file above:
 
 ```
 joviandss: jdss-Pool-0
         pool_name Pool-0
-        content images,rootdir
-        debug 0
-        multipath 0
-        path /mnt/pve/jdss-Pool-0
-        shared 1
-        disable 0
-        target_prefix iqn.2025-06.proxmox.pool-0
-        user_name admin
-        user_password admin
-        ssl_cert_verify 0
-        control_addresses 192.168.20.100
+        content rootdir,images
+        control_addresses 192.168.28.100
         control_port 82
-        data_addresses 192.168.40.100
-        data_port 3260
+        create-subdirs 1
+        data_addresses 192.168.29.100,192.168.30.100
+        debug 1
+        luns_per_target 8
+        multipath 1
+        shared 1
+        ssl_cert_verify 0
         thin_provisioning 1
-        block_size 32K
-        log_file /var/log/joviandss/joviandss.pool-0.log
 
-joviandss: jdss-Pool-1
-        pool_name Pool-1
-        content images,rootdir
-        debug 0
-        multipath 0
-        path /mnt/pve/jdss-Pool-1
+
+joviandss: jdss-Pool-2
+        pool_name Pool-2
+        content rootdir,images
+        control_addresses 192.168.28.102
+        control_port 82
+        create-subdirs 1
+        data_addresses 192.168.29.102,192.168.30.102
+        luns_per_target 8
+        multipath 1
+        path /mnt/pve/jdss-Pool-2
         shared 1
-        disable 0
-        target_prefix iqn.2025-06.proxmox.pool-1
+        ssl_cert_verify 0
+        thin_provisioning 1
         user_name admin
         user_password admin
-        ssl_cert_verify 0
-        control_addresses 192.168.21.100
-        control_port 82
-        data_addresses 192.168.41.100
-        data_port 3260
-        thin_provisioning 1
-        block_size 32K
-        log_file /var/log/joviandss/joviandss.pool-1.log
 ```
 
 
