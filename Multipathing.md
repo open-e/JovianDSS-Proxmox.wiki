@@ -17,7 +17,7 @@ The plugin presents multipath block devices to the Proxmox VE virtualization and
 ### Activation
 1. iSCSI Attachment
 
-    The plugin issues REST calls and iSCSI login to present the target volume on the host.
+    The plugin issues REST calls and [iSCSI login](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking#plugin-and-volume-data) to present the target volume on the host.
 
 2. SCSI ID Retrieval
     The plugin invokes the `/lib/udev/scsi_id` utility on the new device node to obtain its unique SCSI identifier.
@@ -53,36 +53,41 @@ The plugin presents multipath block devices to the Proxmox VE virtualization and
 
 ### Installing
 
-Make sure that multipath service is present 
+The `multipath-tools` and `sg3-utils` packages install the multipath daemon on Proxmox VE nodes:
 
 ```bash
 apt install multipath-tools sg3-utils
 ```
-Make sure that multipath service is running:
+
+The `multipathd` service must be enabled for autostart and running on all cluster nodes:
+
 ```bash
 systemctl enable multipathd
 systemctl start multipathd
 systemctl status multipathd
 ```
 
+Proper `multipathd` configuration — consistent across every node and compliant with the JovianDSS Proxmox plugin requirements — is essential for cluster stability.
+
 ### Configuring
 
-Notice:
-   Distribution of Proxmox VE 8.4.0 include `multipath-tools` of version `v0.9.4`.
-   It is noticed that for this version multipath configuration file should be located at `/etc/multipath/conf.d` folder.
+Note: Proxmox VE 8.4.0 ships with `multipath-tools` v0.9.4, which expects configuration snippets in `/etc/multipath/conf.d/`.
 
-Starting with version 0.9.7, the plugin uses the SCSI ID wwid to serve multipath volumes. Because of this, users should avoid blacklisting by wwid:
+From multipath-tools v0.9.7 onward, the plugin enrolls volumes by their SCSI WWID. Any WWID-based blacklist rule such as:
 
 ```
 blacklist {
-        wwid .*
+    wwid .*
 }
 ```
-The user must check their configuration and ensure that such a line is NOT present. If it is, it must be removed to allow the plugin to work properly with multipath volumes.
+Will match every WWID and thus prevent those volumes from being mapped as multipath devices.
 
-Also to avoid unnecessary volumes to be managed by multipath, it is recommended to `blacklist` by vendor. If user choose to do so, he also have to set exception for JovianDSS volumes.
-Example of multipath blacklist and blacklist exception is provided below.
+Ensure that multipath configuration does not include such catch-all WWID blacklists so that plugin-enrolled devices can appear under `/dev/mapper`.
 
+
+To prevent unrelated devices from being managed by the multipath daemon, it is common to blacklist by vendor.
+
+In environments using the JovianDSS plugin, this approach excludes all devices except those provided by JovianDSS:
 ```
 blacklist {
     device {
@@ -96,94 +101,27 @@ blacklist_exceptions {
     }
 }
 ```
+- The blacklist block with vendor ".*" excludes every device by default.
+- The blacklist_exceptions block re‐allows devices whose vendor string matches "SCST_BIO", the identifier used by JovianDSS iSCSI targets.
+
+This configuration ensures that only JovianDSS volumes are admitted into the multipath subsystem, avoiding spurious multipath mappings for other storage devices.
 
 
 
+## Enable multipath for `storage pool`
 
+Multipathing is enabled by setting `multipath 1` in the `storage pool` record.
+When enabled for a given pool, any volume in that `stoarge pool` is exposed to Proxmox VE as a multipath device.
 
+`multipath` is closely related to [data_addresses property. As each redundancy path that would be created is based on IP address defined `data_addresses`, check [Networking guide for additional information](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking)
 
+Because each redundancy path corresponds to an IP in [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses), ensure your [data_address](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses) configuration supports the desired [network topology](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking). Changes to `multipath` or to the `data_addresses` list take effect only after a full deactivate–activate cycle of the VM or container:
 
+- Enabling multipath on a running guest
+    Guests started with `multipath 0` retain single-path devices until they are fully deactivated (stopped and iSCSI devices unmapped) and then restarted with `multipath 1`.
 
+- Disabling multipath on a running guest
+    Guests started with `multipath 1` continue using multipath devices until they undergo the same full deactivate-activate cycle with `multipath 0`.
 
-
-
-
-
-
-
-Ensure the `multipathd` service is enabled on every node in a cluster and its configuration complies with the JovianDSS Proxmox plugin requirements.
-
-This means that 
-
-After enabling multipathing with `multipath 1`, any volume attached thereafter is presented as a multipath device only on the node where Proxmox attaches it. During live migration, the device may briefly appear on both the source and target nodes, but Proxmox guarantees it won’t be attached to more than one node at a time outside of migration.
-
-Changes to multipath or additions to [data_addresses](#data_addresses) take effect only after a full deactivate–activate cycle of the VM/container:
-- VMs or containers started with `multipath 0` continue using direct iSCSI devices. To enable multipathing for a running VM/container, fully deactivate it (Full stop) and then start it again.
-- VMs or containers started with `multipath 1` continue using multipath block devices. To disable multipathing, perform the same full deactivate–activate cycle, setting `multipath 0` before reactivation.
-- Adding a new [data_address](#data_address) does not add paths to running multipath devices, and removing an existing [data_address](#data_address) does not remove paths from them. The VM/container must undergo the full deactivate–activate cycle for the multipath configuration to pick up any additions or removals in data_addresses.
-
-The plugin interacts with multipath devices but does not configure the host’s multipath services.
-Ensure the `multipathd` service is enabled on every node in a cluster and its configuration complies with the JovianDSS Proxmox plugin requirements.
-
-
-In order to enable multipathing user should provide a set of modifications to `storage.cfg` and `multipath.conf`
-
-For instance if user wants to enable multipathing on for storage `jdss-Pool-0` described in config files as:
-
-
-`/etc/pve/storage.cfg`
-```
-joviandss: jdss-Pool-0
-        pool_name Pool-0
-        content images,rootdir
-        debug 0
-        multipath 0
-        path /mnt/pve/jdss-Pool-0-lvm
-        shared 1
-        disable 0
-        target_prefix iqn.2025-06.proxmox.pool-0
-        user_name admin
-        user_password admin
-        ssl_cert_verify 0
-        control_addresses 192.168.20.100
-        control_port 82
-        data_addresses 192.168.40.100
-        data_port 3260
-        thin_provisioning 1
-        block_size 32K
-        log_file /var/log/joviandss/joviandss.log
-```
-
-
-He should apply following changes:
-
-### storage.cfg
-
-Set `multipath` option to `1` and expand data addresses with additional pathways.
-In the example below we expand original `data_addresses 192.168.40.100` with VIP `192.168.50.100`
-
-`/etc/pve/storage.cfg`
-```
-joviandss: jdss-Pool-0
-        pool_name Pool-0
-        content images,rootdir
-        debug 0
-        multipath 1
-        path /mnt/pve/jdss-Pool-0-lvm
-        shared 1
-        disable 0
-        target_prefix iqn.2025-06.proxmox.pool-0
-        user_name admin
-        user_password admin
-        ssl_cert_verify 0
-        control_addresses 192.168.20.100,192.168.30.100
-        control_port 82
-        data_addresses 192.168.40.100,192.168.50.100
-        data_port 3260
-        thin_provisioning 1
-        block_size 32K
-        log_file /var/log/joviandss/joviandss.log
-```
-
-
-
+- Updating data paths
+    Adding or removing entries in [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses) does not alter `multipath` devices for running guests. A full deactivate-activate cycle is required for any new or removed paths to be recognized.
