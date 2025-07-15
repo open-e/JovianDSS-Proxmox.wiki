@@ -454,61 +454,30 @@ joviandss: jdss-Pool-2
 
 ## Multipathing
 
-In order to enable multipathing user should provide a set of modifications to `storage.cfg` and `multipath.conf`
+Enable multipathing by setting the multipath flag to 1 in the storage pool record:
 
-For instance if user wants to enable multipathing on for storage `jdss-Pool-0` described in config files as:
-
-
-`/etc/pve/storage.cfg`
 ```
-joviandss: jdss-Pool-0
-        pool_name Pool-0
-        content images,rootdir
-        debug 0
-        multipath 0
-        path /mnt/pve/jdss-Pool-0-lvm
-        shared 1
-        disable 0
-        target_prefix iqn.2025-06.proxmox.pool-0
-        user_name admin
-        user_password admin
-        ssl_cert_verify 0
-        control_addresses 192.168.20.100
+multipath 1
+```
+Once enabled, any volume attached thereafter is presented as a multipath block device. Volumes attached before the flag was turned on remain single-path until they undergo a full deactivate–activate cycle.
+
+```
+joviandss: jdss-Pool-2
+        pool_name Pool-2
+        content rootdir,images
+        control_addresses 192.168.28.102
         control_port 82
-        data_addresses 192.168.40.100
-        data_port 3260
-        thin_provisioning 1
-        block_size 32K
-        log_file /var/log/joviandss/joviandss.log
-```
-
-
-He should apply following changes:
-
-### storage.cfg
-
-Set `multipath` option to `1` and expand data addresses with additional pathways.
-In the example below we expand original `data_addresses 192.168.40.100` with VIP `192.168.50.100`
-
-`/etc/pve/storage.cfg`
-```
-joviandss: jdss-Pool-0
-        pool_name Pool-0
-        content images,rootdir
-        debug 0
+        data_addresses 192.168.29.102,192.168.30.102
+        luns_per_target 8
         multipath 1
-        path /mnt/pve/jdss-Pool-0-lvm
+        path /mnt/pve/jdss-Pool-2
         shared 1
-        disable 0
-        target_prefix iqn.2025-06.proxmox.pool-0
+        ssl_cert_verify 0
+        thin_provisioning 1
         user_name admin
         user_password admin
-        ssl_cert_verify 0
-        control_addresses 192.168.20.100,192.168.30.100
-        control_port 82
-        data_addresses 192.168.40.100,192.168.50.100
-        data_port 3260
-        thin_provisioning 1
-        block_size 32K
-        log_file /var/log/joviandss/joviandss.log
+        log_file /var/log/joviandss/jdss-Pool-2.log
+        disable 0
 ```
+
+For further details on multipathing behavior and best practices, see the [multipathing article](https://github.com/open-e/JovianDSS-Proxmox/wiki/Multipathing).
