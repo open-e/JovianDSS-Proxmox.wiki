@@ -1,29 +1,49 @@
 # Multipathing
 
-Multipathing is a technique that provides redundancy and load-balancing for block storage by presenting multiple physical I/O paths to the same logical device.
+Multipathing provides redundancy and load balancing for block storage by exposing multiple physical I/O paths to a single logical device.
 
-JovianDSS Proxmox plugin provides multipathing by presenting multiple iSCSI block devices as multipath device with the help of `multipathd`(Multipath daemon).
-It is important to keep in mind that the plugin interacts with `multipath` devices but does not configure the host’s multipath services.
-Installation and configuration of `multipathd` have to be done by Administrator as it is `critical` component of a cluster as incorrect configuration might lead to cluster malfunction or disruption in other services that was installed before and relaying on current `multipathd` configuration.
+The JovianDSS Proxmox plugin leverages this by aggregating multiple iSCSI sessions into a single device mapper entry via the host’s multipathd (multipath daemon).
+
+The plugin itself adds and removes SCSI IDs from the kernel’s multipath subsystem and returns the resulting `/dev/mapper/…` path to Proxmox VE. It does not install or configure multipathd; that daemon must be provisioned and tuned externally. Because multipathd is critical to cluster stability and to any services already relying on its configuration, its installation and configuration fall under the administrator’s purview.
 
 ## Operation
 
-Plugin service multipath block device to virtualization services of Proxmox VE cluster.
-Its logic can be broken down in 2 parts: activation and deactivation:
+The plugin presents multipath block devices to the Proxmox VE virtualization and container services. Its workflow comprises two phases: Activation and Deactivation.
+
 ### Activation
-1. [Attaching volume through iSCSI according to configuration](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking#plugin-and-volume-data)
-2. Identify SCSI id of a block device using `/lib/udev/scsi_id`
-3. Add SCSI id to a multipath wwid file by: `multipath -a <SCSI id>`
-4. Identify multipath block device located in `/dev/mapper` folder.
-5. Record information on activated volume at `/etc/joviandss/state/<STORAGE_ID>/...`
-6. Provide `path` of multipath block device to Proxmox Virtualization and Containerization Services
+1. iSCSI Attachment
+
+    The plugin issues REST calls and iSCSI login to present the target volume on the host.
+
+2. SCSI ID Retrieval
+    The plugin invokes the `/lib/udev/scsi_id` utility on the new device node to obtain its unique SCSI identifier.
+
+3. Multipath Enrollment
+    The retrieved SCSI ID is added to the multipath configuration, causing the kernel’s multipath subsystem to recognize the device.
+
+4. Device Mapping
+    A corresponding `/dev/mapper/<mpath_name>` path is created for the multipath device.
+
+5. State Persistence
+    Attachment details (storage-ID, volume-ID, SCSI ID, and mapper path) are serialized into a JSON file under `/etc/joviandss/state/<STORAGE_ID>/...`
+
+6.PATH Response
+    Plugin returns `path` `/dev/mapper/<mpath_name>` of the block device for consumption.
+
 
 ### Deactivation
-1. Acquire information on activated volume from `/etc/joviandss/state/<STORAGE_ID>/...`
-2. Remove SCSI id from multipath wwid file by: `multipath -r <SCSI id>`
-3. Reload multipath devmap `multipath -r`
-4. Flush (remove) the multipath map for SCSI id by: `multipath -f <SCSI id>`
-5. Remove information record on the volume
+
+1. State Lookup
+    The plugin reads the stored JSON record to retrieve the SCSI ID and mapper path for the volume.
+
+2. Multipath Removal
+    The SCSI ID is deregistered from the multipath configuration, and the kernel’s multipath maps are reloaded.
+
+3. Device Flush
+    The multipath map associated with the SCSI ID is flushed, removing the /dev/mapper entry.
+
+4. State Cleanup
+    The corresponding JSON state file under `/etc/joviandss/state/<STORAGE_ID>/...` is deleted.
 
 ## MultipathD
 
