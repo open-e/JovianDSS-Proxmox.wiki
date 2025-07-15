@@ -23,6 +23,8 @@ Its logic can be broken down in 2 parts: activation and deactivation:
 2. Remove SCSI id from multipath wwid file by: `multipath -r <SCSI id>`
 3. Reload multipath devmap `multipath -r`
 4. Flush (remove) the multipath map for SCSI id by: `multipath -f <SCSI id>`
+5. Remove information record on the volume
+
 ## MultipathD
 
 ### Installing
