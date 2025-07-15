@@ -406,11 +406,13 @@ Key behaviors:
 
     Self-signed certificates are accepted to simplify initial testing/setup.
 
+
 ### Multiple Pools
 
-Multiple JovianDSS `pools` located on the same storage server can be used simultaneously by the Proxmox VE cluster.
-Define each `pool` as separate `storage pool` record in `storage.cfg` and ensure that the `pool_name` and `target_prefix` variables are unique also review the `control_addresses` and `data_addresses` settings to verify that existing network resources are utilized optimally.
+The JovianDSS Proxmox plugin exposes one or more JovianDSS pools as back-end storage for a Proxmox VE cluster. You can attach multiple pools—either from the same JovianDSS server or from independent servers—within a single cluster.
 
+    Note
+    Control (REST) and data (iSCSI) traffic should use separate IPs. In this example both pools share the same subnets for data traffic, which may suffice for small deployments, but dedicate a physical network per pool in production.
 
 ```
 joviandss: jdss-Pool-0
@@ -418,22 +420,22 @@ joviandss: jdss-Pool-0
         content rootdir,images
         control_addresses 192.168.28.100
         control_port 82
-        create-subdirs 1
         data_addresses 192.168.29.100,192.168.30.100
-        debug 1
         luns_per_target 8
-        multipath 1
         shared 1
         ssl_cert_verify 0
         thin_provisioning 1
-
+        user_name admin
+        user_password admin
+        debug 1
+        log_file /var/log/joviandss/jdss-Pool-0.log
+        disable 0
 
 joviandss: jdss-Pool-2
         pool_name Pool-2
         content rootdir,images
         control_addresses 192.168.28.102
         control_port 82
-        create-subdirs 1
         data_addresses 192.168.29.102,192.168.30.102
         luns_per_target 8
         multipath 1
@@ -443,6 +445,8 @@ joviandss: jdss-Pool-2
         thin_provisioning 1
         user_name admin
         user_password admin
+        log_file /var/log/joviandss/jdss-Pool-2.log
+        disable 0
 ```
 
 
