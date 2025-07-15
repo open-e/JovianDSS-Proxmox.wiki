@@ -4,7 +4,11 @@ Multipathing provides redundancy and load balancing for block storage by exposin
 
 The JovianDSS Proxmox plugin leverages this by aggregating multiple iSCSI sessions into a single device mapper entry via the host’s multipathd (multipath daemon).
 
-The plugin itself adds and removes SCSI IDs from the kernel’s multipath subsystem and returns the resulting `/dev/mapper/…` path to Proxmox VE. It does not install or configure multipathd; that daemon must be provisioned and tuned externally. Because multipathd is critical to cluster stability and to any services already relying on its configuration, its installation and configuration fall under the administrator’s purview.
+The plugin itself adds and removes SCSI IDs from the kernel’s multipath subsystem and returns the resulting `/dev/mapper/…` path to Proxmox VE. 
+
+It does not install or configure multipathd; that daemon must be provisioned and tuned externally.
+
+Because multipathd is critical to cluster stability and to any services already relying on its configuration, its installation and configuration fall under the administrator’s purview.
 
 ## Operation
 
