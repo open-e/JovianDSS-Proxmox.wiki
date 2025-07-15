@@ -344,15 +344,21 @@ joviandss: jdss-Pool-0
         control_addresses 192.168.28.100
         control_port 82
         data_addresses 192.168.29.100,192.168.30.100
-        debug 1
         luns_per_target 8
+        multipath 0
         shared 1
         ssl_cert_verify 0
         thin_provisioning 1
         user_name admin
         user_password admin
+        debug 1
+        log_file /var/log/joviandss/jdss-Pool-0.log
         disable 0
 ```
+
+<img width="1278" height="543" alt="one-pool-0" src="https://github.com/user-attachments/assets/f03d98fa-6e09-4720-820a-a1e88801bd55" />
+
+
 
 The storage plugin instance jdss-Pool-0 is configured as follows:
 
@@ -382,10 +388,23 @@ The storage plugin instance jdss-Pool-0 is configured as follows:
 
 - **Debug logging**: Enabled (debug 1), producing verbose logs to the configured log_file
 
+- **Log file path**: /var/log/joviandss/jdss-Pool-0.log (rotated per default policy)
+
 - **Activation state**: Active (disable 0)
 
 - **Credentials**: REST API user admin / password admin
 
+Key behaviors:
+
+    iSCSI volumes are presented over a single network path (no multipath) unless live migration briefly spans two nodes.
+
+    Proxmox will round-robin control-channel REST calls across 192.168.28.100.
+
+    Thin provisioning defers space allocation until I/O, pulling from the JovianDSS pool up to the volume’s declared size.
+
+    Detailed debug output goes to your custom log file, with up to five 16 MiB rotations.
+
+    Self-signed certificates are accepted to simplify initial testing/setup.
 
 ### Multiple Pools
 
