@@ -1,8 +1,34 @@
 # Installing/Uninstalling
 
-### Install from source 
+The JovianDSS Proxmox plugin may be deployed via two methods—by installing the Debian package or by building from source with the provided Makefile.
 
-Installation can be done by `make` inside source code folder
+**Important**  
+The JovianDSS plugin **must** be installed on **every** Proxmox VE node in your cluster.
+
+
+## Installation for `deb` package
+
+```bash
+apt install ./open-e-joviandss-proxmox-plugin_0.10.0.deb
+
+systemctl restart pvedaemon
+```
+
+After installation  restart the Proxmox `pvedaemon` service.
+
+```bash
+systemctl restart pvedaemon
+```
+
+To remove the plugin call:
+
+```bash
+apt remove -y open-e-joviandss-proxmox-plugin
+```
+
+## Install from source 
+
+Installation can be done by `make` inside source code folder:
 
 ```bash
 apt install python3-oslo.utils git
@@ -11,25 +37,15 @@ cd ./JovianDSS-Proxmox
 make install
 ```
 
-Removing proxmox plugin with `jdssc`
+Removing JovianDSS Proxmox plugin:
+
 ```bash
 make uninstall
 ```
-### Installation for `deb` package
-Or by installing it from debian package
 
-```bash
-apt install ./open-e-joviandss-proxmox-plugin_0.10.0.deb
-```
-
-After installation  restart the Proxmox service.
-
-```bash
-systemctl restart pvedaemon
-```
-### Clustering
-
-Plugin have to be installed and configured on all nodes in cluster.
 
 ## Configuration
-For configuration information please visit [Plugin configuration](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration)
+
+For a concise walkthrough, see the [Quick Start guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start).
+
+For a full listing of all configuration options and their meanings, refer to the [Plugin Configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration).
