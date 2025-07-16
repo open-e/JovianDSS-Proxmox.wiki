@@ -24,4 +24,22 @@ Choose your installation method:
 
 Detailed installation and configuration instructions are available in the [Quick Start guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start).
 
-Welcome to the JovianDSS-Proxmox wiki!
+## Documentation
+
+Comprehensive documentation is maintained on GitHub:
+
+* Plugin Configuration: [Plugin-configuration](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration)
+
+* Networking: [Plugin Networking](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking)
+
+* Multipathing: [Multipathing Guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Multipathing)
+
+For a full list of topics, visit the JovianDSS Proxmox Wiki.
+
+Welcome to the JovianDSS-Proxmox [wiki](https://github.com/open-e/JovianDSS-Proxmox/wiki)!
+
+## Support & Contribution
+
+Report issues and feature requests via the repository Issues.
+
+Contributions are welcome! Please fork the repository, submit a pull request.
