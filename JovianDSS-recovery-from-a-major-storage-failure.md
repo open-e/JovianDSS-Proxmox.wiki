@@ -1,6 +1,6 @@
 ## Install and configure JovianDSS proxmox plugin
 
-In this guide we will show how to configure backup of Proxmox `CT volumes` and `VM disk` located on JovianDSS storage.
+In this guide we will show how to configure backup of Proxmox container and VM data located on JovianDSS storage.
 
 For this purpose we will use 2 JovianDSS storage's:
 
@@ -32,32 +32,15 @@ REST API is ON
 /etc/pve/storage.cfg
 ```cfg
 joviandss: jdss-Production-node-Pool-0
-           pool_name Pool-0
-           config /etc/pve/jdss-Production-node-Pool-0.yaml
-           content iso,backup,images,rootdir,vztmpl
-           content_volume_name proxmox-content-jdss-production-node-pool-0
-           content_volume_size 100
-           path /mnt/jdss-Production-node-Pool-0
-           debug 0
-           multipath 0
-```
-
-/etc/pve/jdss-Production-node-Pool-0.yaml
-```yaml
-driver_use_ssl: True
-target_prefix: 'iqn.2022-12.production.iscsi:'
-jovian_block_size: '16K'
-jovian_rest_send_repeats: 3
-rest_api_addresses:
-    - '192.168.21.100'
-    - '192.168.31.100'
-rest_api_port: 82
-target_port: 3260
-rest_api_login: 'admin'
-rest_api_password: 'admin'
-thin_provision: True
-loglevel: info
-logfile: /var/log/jdss-Production-node-Pool-0.log
+        pool_name Pool-0
+        user_name admin
+        user_password admin
+        content images,rootdir
+        ssl_cert_verify 0
+        control_addresses 192.168.21.100
+        data_addresses 192.168.31.100
+        path /mnt/pve/jdss-Pool-0
+        shared 1
 ```
 
 ### Configuration of `Backup node`
@@ -78,33 +61,17 @@ REST API is ON
 /etc/pve/storage.cfg
 ```cfg
 joviandss: jdss-Backup-node-Pool-0
-           pool_name Pool-0
-           config /etc/pve/jdss-Backup-node-Pool-0.yaml
-           content iso,backup,images,rootdir,vztmpl
-           content_volume_name proxmox-content-jdss-backup-node-pool-0
-           content_volume_size 1
-           path /mnt/jdss-Backup-node-Pool-0
-           debug 0
-           multipath 0
+        pool_name Pool-0
+        user_name admin
+        user_password admin
+        content images,rootdir
+        ssl_cert_verify 0
+        control_addresses 192.168.22.100
+        data_addresses 192.168.32.100
+        path /mnt/pve/jdss-Pool-0
+        shared 1
 ```
 
-/etc/pve/jdss-Backup-node-Pool-0.yaml
-```yaml
-driver_use_ssl: True
-target_prefix: 'iqn.2022-12.production.iscsi:'
-jovian_block_size: '16K'
-jovian_rest_send_repeats: 3
-rest_api_addresses:
-    - '192.168.22.100'
-    - '192.168.32.100'
-rest_api_port: 82
-target_port: 3260
-rest_api_login: 'admin'
-rest_api_password: 'admin'
-thin_provision: True
-loglevel: info
-logfile: /var/log/jdss-Production-node-Pool-0.log
-```
 ### Final check
 To check that both storages configured properly, you can check proxmox server web page.
 
