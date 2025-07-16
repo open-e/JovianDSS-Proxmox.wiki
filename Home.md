@@ -12,17 +12,10 @@ It provides:
 - High Availability: Support for JovianDSS failover and multipathing across multiple network interfaces.
 - Thin Provisioning: On-demand volume allocation to optimize storage usage.
 - Cluster-wide Integration: Treat storage as shared, enabling live migration and HA features in Proxmox VE.
-- Flexible Deployment: Install via Debian package or build from source.
 
 ## Getting Started
 
-Choose your installation method:
-
-   Debian Package: Install the .deb on each Proxmox VE node.
-
-   Source Build: Clone the repository and run make install.
-
-Detailed installation and configuration instructions are available in the [Quick Start guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start).
+Start using the plugin by going through the [Quick Start guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start).
 
 ## Documentation
 
