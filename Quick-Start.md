@@ -59,7 +59,7 @@ PING 192.168.21.100 (192.168.21.100) 56(84) bytes of data.
 5 packets transmitted, 5 received, 0% packet loss, time 4101ms
 rtt min/avg/max/mdev = 0.258/0.313/0.357/0.034 ms
 ```
-Possible source of issues: routing problems. If you encounter connectivity issues, check the [Network Configuration Guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Network-configuration).
+Possible source of issues: routing problems. If you encounter connectivity issues, check the [Network Configuration Guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking).
 
 **Ensure that both the REST API and VIP addresses are accessible from every node in the cluster.**
 
@@ -174,7 +174,7 @@ Replace <your_password> with your secure password.
 
 [More about ProxmoxVE storage configuration can be found here](https://pve.proxmox.com/wiki/Storage)
 
-[More about JovianDSS Proxmox plugin configuration can be found here](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-configuration)
+[More about JovianDSS Proxmox plugin configuration can be found here](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration)
 
 
 ## Troubleshooting
@@ -186,10 +186,13 @@ Possible source of issues: routing problems. If you encounter connectivity issue
 
 Out of the box, the JovianDSS Proxmox plugin writes logs in the `/var/log/joviandss/` folder.
 
-To gather more detailed information on plugin operation, enable debugging by setting the `debug` flag to `1` in the storage pool section of your storage.cfg file:
+To collect detailed logs, enable debugging by setting the `debug` flag to `1` and configure the `log_file` path in the `storage pool` section of your `storage.cfg` file:
 
 ```
+...
 debug 1
+log_file /var/log/joviandss/joviandss-pool-0.log
+...
 ```
 
 With debugging enabled, the plugin configuration dump will include the debug line, for example:
@@ -206,4 +209,5 @@ joviandss: jdss-Pool-0
         path /mnt/pve/jdss-Pool-0
         shared 1
         debug 1
+        log_file /var/log/joviandss/joviandss-pool-0.log
 ```
