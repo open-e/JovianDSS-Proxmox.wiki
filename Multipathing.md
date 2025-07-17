@@ -20,33 +20,41 @@ The plugin presents multipath block devices to the Proxmox VE virtualization and
     The plugin issues REST calls and [iSCSI login](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking#plugin-and-volume-data) to present the target volume on the host.
 
 2. SCSI ID Retrieval
+
     The plugin invokes the `/lib/udev/scsi_id` utility on the new device node to obtain its unique SCSI identifier.
 
 3. Multipath Enrollment
+
     The retrieved SCSI ID is added to the multipath configuration, causing the kernel’s multipath subsystem to recognize the device.
 
 4. Device Mapping
+
     A corresponding `/dev/mapper/<mpath_name>` path is created for the multipath device.
 
 5. State Persistence
+
     Attachment details (storage-ID, volume-ID, SCSI ID, and mapper path) are serialized into a JSON file under `/etc/joviandss/state/<STORAGE_ID>/...`
 
-6.PATH Response
-    Plugin returns `path` `/dev/mapper/<mpath_name>` of the block device for consumption.
+6. PATH Response
 
+    The plugin returns the block device path (e.g., `/dev/mapper/<mpath_name>`) to be used by the Proxmox storage subsystem.
 
 ### Deactivation
 
 1. State Lookup
+
     The plugin reads the stored JSON record to retrieve the SCSI ID and mapper path for the volume.
 
 2. Multipath Removal
+
     The SCSI ID is deregistered from the multipath configuration, and the kernel’s multipath maps are reloaded.
 
 3. Device Flush
+
     The multipath map associated with the SCSI ID is flushed, removing the /dev/mapper entry.
 
 4. State Cleanup
+
     The corresponding JSON state file under `/etc/joviandss/state/<STORAGE_ID>/...` is deleted.
 
 ## MultipathD
