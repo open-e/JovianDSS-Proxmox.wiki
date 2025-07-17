@@ -11,7 +11,7 @@ Since version 0.10, the plugin routes all iSCSI data transfers exclusively throu
 How it works:
 
 1. VIP's addresses allocated (e.g.`192.168.29.100`, `192.168.30.100`) to the JovianDSS `Pool`, [see the JovianDSS VIPs section for details](#joviandss-vips)
-2. The `data_addresses` property in `storage.cfg` lists the VIP addresses allocated to the JovianDSS `Pool` as a comma-separated list (e.g., 192.168.29.100,192.168.30.100):
+2. The [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses) property in `storage.cfg` lists the VIP addresses allocated to the JovianDSS `Pool` as a comma-separated list (e.g., 192.168.29.100,192.168.30.100):
 ```
 ...
 data_addresses 192.168.29.100,192.168.30.100
@@ -55,7 +55,7 @@ Navigate to `Storage->Pool->Virtual IPs->Add Virtual IP`
 
 ![vip_select_pool2](https://github.com/user-attachments/assets/94a17f3a-41d5-44b0-8c95-f7931c5846b5)
 
-Specify the VIP properties—such as its address and netmask—and select the network interface to which it is assigned.
+Specify the VIP properties - such as its address and netmask - and select the network interface to which it is assigned.
 
 ![vip_add_pool2](https://github.com/user-attachments/assets/fffb8606-5afa-45d8-9a17-090afae8e786)
 
@@ -87,8 +87,8 @@ There are two JovianDSS storage nodes with *Failover* enabled, and `Pool-2` has 
 A three-node Proxmox VE cluster in which each node has three network interfaces connected to physical networks:
 
 - *vmbr0* connected to *Net1* associated with virtual bridge vmbr0 with ip 172.28.143.11/16 
-- *ens224* connected to *Net2* associated with virtual bridge vmbr1 with ip 172.29.143.11/16 
-- *ens256* connected to *Net3* associated with virtual bridge vmbr2 with ip 172.30.143.11/16
+- *ens224* connected to *Net2* associated with interface ens224 with ip 172.29.143.11/16 
+- *ens256* connected to *Net3* associated with interface ens256 with ip 172.30.143.11/16
 
 Data transfers are restricted to the VIPs 192.168.29.102 and 192.168.30.102, while REST commands use only 192.168.28.102.
 
