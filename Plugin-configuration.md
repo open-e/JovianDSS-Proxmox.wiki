@@ -128,7 +128,7 @@ Changes to multipath or additions to [data_addresses](#data_addresses) take effe
 - Adding a new [data_address](#data_address) does not add paths to running multipath devices, and removing an existing [data_address](#data_address) does not remove paths from them. The VM/container must undergo the full deactivate–activate cycle for the multipath configuration to pick up any additions or removals in data_addresses.
 
 The plugin interacts with multipath devices but does not configure the host’s multipath services.
-Ensure the `multipathd` service is enabled on every node in a cluster and its configuration complies with the JovianDSS Proxmox plugin requirements.
+Ensure the `multipathd` service is enabled on every node in a cluster and its configuration [complies with the JovianDSS Proxmox plugin requirements](https://github.com/open-e/JovianDSS-Proxmox/wiki/Multipathing).
 
 ### disabled
 
