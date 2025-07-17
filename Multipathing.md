@@ -2,11 +2,11 @@
 
 Multipathing provides redundancy and load balancing for block storage by exposing multiple physical I/O paths to a single logical device.
 
-The JovianDSS Proxmox plugin leverages this by aggregating multiple iSCSI sessions into a single device mapper entry via the host’s multipathd (multipath daemon).
+The JovianDSS Proxmox plugin leverages this by aggregating multiple iSCSI sessions into a single device mapper entry via the host’s `multipathd` (multipath daemon).
 
 The plugin itself adds and removes SCSI IDs from the kernel’s multipath subsystem and returns the resulting `/dev/mapper/…` path to Proxmox VE. 
 
-It does not install or configure multipathd; that daemon must be provisioned and tuned externally.
+It does not install or configure `multipathd`; that daemon must be provisioned and tuned externally.
 
 Because multipathd is critical to cluster stability and to any services already relying on its configuration, its installation and configuration fall under the administrator’s purview.
 
@@ -113,7 +113,7 @@ This configuration ensures that only JovianDSS volumes are admitted into the mul
 Multipathing is enabled by setting `multipath 1` in the `storage pool` record.
 When enabled for a given pool, any volume in that `stoarge pool` is exposed to Proxmox VE as a multipath device.
 
-`multipath` is closely related to [data_addresses property. As each redundancy path that would be created is based on IP address defined `data_addresses`, check [Networking guide for additional information](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking)
+`multipath` is closely related to [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses) property. As each redundancy path that would be created is based on IP address defined [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses), check [Networking guide for additional information](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking)
 
 Because each redundancy path corresponds to an IP in [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses), ensure your [data_address](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses) configuration supports the desired [network topology](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking). Changes to `multipath` or to the `data_addresses` list take effect only after a full deactivate–activate cycle of the VM or container:
 
