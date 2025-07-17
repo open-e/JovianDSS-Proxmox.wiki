@@ -1,6 +1,6 @@
 # Installing/Uninstalling
 
-The JovianDSS Proxmox plugin may be deployed via two methods—by installing the Debian package or by building from source with the provided Makefile.
+The JovianDSS Proxmox plugin can be deployed in two ways: by installing the Debian package or by running the Makefile-based installation script from source.
 
 **Important**  
 The JovianDSS plugin **must** be installed on **every** Proxmox VE node in your cluster.
