@@ -13,14 +13,13 @@ Where each storage `type` represents a plugin that implements a common interface
         <property>
         ...
 ```
-
-`type` specifies the storage plugin (set this to joviandss).
+`type` specifies the storage plugin. For the JovianDSS Proxmox plugin, set type to `joviandss`.
 
 `STORAGE_ID` names the storage pool as it appears in the Proxmox VE UI and CLI.
 
 `property` and `value` are key-value pairs of property and its value 
 
-The `type` of JovianDSS Proxmox plugin is `joviandss`
+
 
 [More about ProxmoxVE storage configuration can be found here](https://pve.proxmox.com/wiki/Storage)
 
