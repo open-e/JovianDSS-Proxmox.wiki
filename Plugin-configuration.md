@@ -226,9 +226,9 @@ JovianDSS accepts connections only over SSL/TLS; changing this port does not alt
 **Required**: `False`
 
 A comma-separated list of Virtual IP addresses used for iSCSI data transfer.
-Assigning non-VIP addresses to the `data_addresse`s property causes VM/container startup to fail.
+Assigning non-VIP addresses to the `data_addresses` property causes VM/container startup to fail.
 
-If data_addresses is not specified, the plugin falls back to using control_addresses.
+If `data_addresses` is not specified, the plugin falls back to using [control_addresses](#control_addresses).
 
 VIPs must be preassigned to the specified JovianDSS `pool`; dedicated data addresses are strongly recommended.
 For more information, see the [Networking](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking#plugin-networking) guide.
@@ -299,7 +299,7 @@ This setting does not affect volumes created before it is applied.
 
 **Required**: `False`
 
-Enables verbose logging of plugin operations to the configured log_file.
+Enables verbose logging of plugin operations to the configured [log_file](#log_file).
 
 
 ### log_file
@@ -334,7 +334,7 @@ joviandss: jdss-Pool-0
         content rootdir,images
         control_addresses 192.168.28.100
         control_port 82
-        data_addresses 192.168.29.100,192.168.30.100
+        data_addresses 192.168.29.100
         luns_per_target 8
         multipath 0
         shared 1
@@ -365,7 +365,7 @@ The storage plugin instance jdss-Pool-0 is configured as follows:
 
 - **Data channel**:
 
-        Addresses: 192.168.29.100, 192.168.30.100 (round-robin fallback; used for iSCSI data transfer)
+        Addresses: 192.168.29.100
 
 - **LUNs per target**: 8 volumes per iSCSI target before a new target is allocated
 
@@ -389,11 +389,11 @@ Key behaviors:
 
     iSCSI volumes are presented over a single network path (no multipath) unless live migration briefly spans two nodes.
 
-    Proxmox will round-robin control-channel REST calls across 192.168.28.100.
+    Proxmox will send REST calls across 192.168.28.100.
 
     Thin provisioning defers space allocation until I/O, pulling from the JovianDSS pool up to the volume’s declared size.
 
-    Detailed debug output goes to your custom log file, with up to five 16 MiB rotations.
+    Detailed debug output goes log file at `/var/log/joviandss/jdss-Pool-0.log`, with up to five 16 MiB rotations.
 
     Self-signed certificates are accepted to simplify initial testing/setup.
 
