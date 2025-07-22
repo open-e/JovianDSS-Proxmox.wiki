@@ -109,4 +109,33 @@ Destination volume:
 For more detailed JovianDSS backup settup and configuration please check [Round the clock backup of everything with On- & Off-site Data Protection](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Round-the-clock-backup.pdf)
 
 
+## Recovery
+
+In case of major hardware failure that resulted in loss or temporal inability for JovianDSS nodes hosting `Pool-2` to operate user can recover latest state of `vm-100-disk-0` from backup stored in `backup-vm-100-disk-0` located on the `Pool-1-backup`.
+
+![backup-snapshots](https://github.com/user-attachments/assets/f8108b9a-c043-454b-8747-44e550d795bf)
+
+
+Disable `Pool-2` by setting `disable` flag to `1` and turn of VM.
+
+![pool-2-failure](https://github.com/user-attachments/assets/98039e4d-f7f5-4053-893f-e9fb23bf5e12)
+
+Detach disk related to `Pool-2` from VM.
+
+![datach-disk-from-vm](https://github.com/user-attachments/assets/b9f9872a-5211-4ee2-a3db-a2eadc6390c1)
+
+Create a clone from snapshot user is interested in, with name with free index:
+
+```
+v_vm-100-disk-1
+``` 
+Here `v_` is prefix indicating that this volume is managed by JovianDSS Proxmox plugin. And `vm-100-disk-1` name that will be seen for Proxmox VE cluster.
+
+Attach clone created in a previous step to VM:
+
+```bash
+qm set 100 --sata0 jdss-Pool-1-backup:vm-100-disk-1
+```
+
+
 
