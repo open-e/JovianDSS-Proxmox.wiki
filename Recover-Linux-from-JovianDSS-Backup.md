@@ -4,7 +4,7 @@ This guide describe how to use it in example of 2 JovianDSS nodes source and des
 
 Current settup example is an expansion of settup introduced in [Networking article](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking)
 
-# Setup
+## Environment
 
 1. *Net1* 172.28.0.0/16 Management/Internet connection
 2. *Net2* 172.29.0.0/16 Data network
@@ -71,9 +71,15 @@ joviandss: jdss-Pool-1-backup
         shared 1
 ```
 
-One of the `node1` hosts and run `vm-100`
+One of the `node1` hosts and run `vm-100` that have disk `vm-100-disk-0` located on JoviandSS `Pool-2`
 
-[debian-100](https://github.com/user-attachments/assets/91571772-8014-4ca4-baf0-02c8c204200a)
+![debian-100](https://github.com/user-attachments/assets/91571772-8014-4ca4-baf0-02c8c204200a)
+
+## Backup settup
+
+
+
+For more detailed JovianDSS backup settup and configuration please check [Round the clock backup of everything with On- & Off-site Data Protection](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Round-the-clock-backup.pdf)
 
 
 
