@@ -126,6 +126,15 @@ Detach disk related to `Pool-2` from VM.
 
 Create a clone from snapshot user is interested in, with name with free index:
 
+![backup-clone](https://github.com/user-attachments/assets/37fa2878-a7ee-48ba-a82b-3c2699a163f0)
+
+
+![backup-clone-2](https://github.com/user-attachments/assets/291a5f8e-56eb-47cc-abb1-0408ec0c49e2)
+
+
+![backup-clone-3](https://github.com/user-attachments/assets/03d7f43b-6013-4f6c-95e7-066454240309)
+
+
 ```
 v_vm-100-disk-1
 ``` 
