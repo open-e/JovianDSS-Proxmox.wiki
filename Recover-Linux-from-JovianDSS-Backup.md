@@ -26,7 +26,8 @@ Single JovianDSS backup node with `Pool-1-backup` has three virtual IP addresses
 - VIP0 192.168.28.101 associated with physical interfaces connected to *Net1* 172.28.0.0/16
 - VIP1 192.168.29.101 associated with physical interfaces connected to *Net2* 172.29.0.0/16
 - VIP2 192.168.30.101 associated with physical interfaces connected to *Net3* 172.30.0.0/16
-<img width="1200" height="494" alt="backup-pool-2" src="https://github.com/user-attachments/assets/b067e81c-a15a-49a0-bbcf-d6250db015b0" />
+
+![vips-3-pool-1-backup](https://github.com/user-attachments/assets/b067e81c-a15a-49a0-bbcf-d6250db015b0)
 
 
 A three-node Proxmox VE cluster in which each node has three network interfaces connected to physical networks:
