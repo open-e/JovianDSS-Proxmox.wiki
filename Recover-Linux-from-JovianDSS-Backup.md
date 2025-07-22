@@ -12,6 +12,7 @@ Current settup example is an expansion of settup introduced in [Networking artic
 
 ![backup-3-nodes-1](https://github.com/user-attachments/assets/6df00977-2cc2-422f-849b-c53f1ba9ae59)
 
+### JovianDSS
 
 Two JovianDSS storage nodes with *Failover* enabled, and `Pool-2` has three virtual IP addresses assigned:
 
@@ -29,6 +30,7 @@ Single JovianDSS backup node with `Pool-1-backup` has three virtual IP addresses
 
 ![vips-3-pool-1-backup](https://github.com/user-attachments/assets/b067e81c-a15a-49a0-bbcf-d6250db015b0)
 
+### Proxmox
 
 A three-node Proxmox VE cluster in which each node has three network interfaces connected to physical networks:
 
@@ -68,3 +70,10 @@ joviandss: jdss-Pool-1-backup
         log_file /var/log/joviandss/jdss-Pool-1-backup
         shared 1
 ```
+
+One of the `node1` hosts and run `vm-100`
+
+[debian-100](https://github.com/user-attachments/assets/91571772-8014-4ca4-baf0-02c8c204200a)
+
+
+
