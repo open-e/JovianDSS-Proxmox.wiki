@@ -75,8 +75,35 @@ One of the `node1` hosts and run `vm-100` that have disk `vm-100-disk-0` located
 
 ![debian-100](https://github.com/user-attachments/assets/91571772-8014-4ca4-baf0-02c8c204200a)
 
-## Backup settup
+## Backup setup
 
+To start back up task to `Pool-1-backup` create dedicated volume that will store backups.
+In this example that is `backup-vm-100-disk-0`.
+
+### Create `backup destination`
+
+Set volume `backup-vm-100-disk-0` as `backup destination`
+
+![set-backup-destination](https://github.com/user-attachments/assets/9707813f-e98b-4c70-ba93-e17254bf134e)
+
+Volume configured as `backup destination` will look like this:
+
+![set-backup-destination-done](https://github.com/user-attachments/assets/191a03d0-7a53-4f28-9352-d163b6a645d9)
+
+### Enable backup task
+Add back up task for volume `v_vm-100-disk-0` located on `Pool-2`
+
+![add-back-up-task](https://github.com/user-attachments/assets/df1fa376-19ea-4800-81c1-67058a925b9a)
+
+![add-back-up-task-1](https://github.com/user-attachments/assets/0848341c-9a64-46d3-99db-28fd6dc71302)
+![add-back-up-task-2](https://github.com/user-attachments/assets/6ed75b1c-c3da-4a5e-91f3-3bf29ed0adab)
+![add-back-up-task-3](https://github.com/user-attachments/assets/4d6f0dfa-1ff9-4ee9-aad2-479438f23141)
+
+The volume with configured back up task should look like:
+![add-back-up-task-done-front](https://github.com/user-attachments/assets/c751ac7a-5004-4eef-a1cf-925f79b9dee8)
+
+Destination volume:
+![add-back-up-task-done-back](https://github.com/user-attachments/assets/4d9cade4-2275-481a-821a-106b89dc0137)
 
 
 For more detailed JovianDSS backup settup and configuration please check [Round the clock backup of everything with On- & Off-site Data Protection](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Round-the-clock-backup.pdf)
