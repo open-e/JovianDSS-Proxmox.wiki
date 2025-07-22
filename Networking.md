@@ -74,7 +74,8 @@ Consider a scenario in which the Proxmox VE cluster and the JovianDSS storage ar
 2. *Net2* 172.29.0.0/16 Data network
 2. *Net2* 172.30.0.0/16 Data network
 
-![3netsworks-it-5 drawio](https://github.com/user-attachments/assets/651c4cfa-f1d0-4e2f-9d81-9100115295a7)
+
+![two-nodes-three-serv](https://github.com/user-attachments/assets/48c32685-bf9f-46a5-82d9-8eb17fca80ca)
 
 There are two JovianDSS storage nodes with *Failover* enabled, and `Pool-2` has three virtual IP addresses assigned:
 
