@@ -1,8 +1,8 @@
-JovianDSS provide volume back up feature.
+JovianDSS provides a volume-backup feature.
 
-This guide describe how to use it in example of 2 JovianDSS nodes source and destination.
+This guide describes how to use it with the JovianDSS Proxmox plugin. In our example, we’ll assume a cluster of two JovianDSS nodes plus a single backup node.
 
-Current settup example is an expansion of settup introduced in [Networking article](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking)
+This configuration builds on the setup introduced in the Networking article.
 
 ## Environment
 
@@ -43,6 +43,7 @@ Proxmox storage config file `storage.cfg`:
 ```
 joviandss: jdss-Pool-2
         pool_name Pool-2
+        target_prefix iqn.2025-06.proxmox.pool-2
         content rootdir,images
         control_addresses 192.168.28.102
         control_port 82
@@ -60,8 +61,10 @@ joviandss: jdss-Pool-2
 
 joviandss: jdss-Pool-1-backup
         pool_name Pool-1-backup
+        target_prefix iqn.2025-06.proxmox.pool-1-backup
         user_name admin
         user_password admin
+        path /mnt/pve/jdss-Pool-1-backup
         content images,rootdir
         ssl_cert_verify 0
         control_addresses 192.168.28.101
@@ -70,28 +73,28 @@ joviandss: jdss-Pool-1-backup
         log_file /var/log/joviandss/jdss-Pool-1-backup
         shared 1
 ```
-
-One of the `node1` hosts and run `vm-100` that have disk `vm-100-disk-0` located on JoviandSS `Pool-2`
+On one of the `node1` hosts, run VM 100, which uses the disk `vm-100-disk-0` residing on the JovianDSS `pool` `Pool-2`.
 
 ![debian-100](https://github.com/user-attachments/assets/91571772-8014-4ca4-baf0-02c8c204200a)
 
 ## Backup setup
 
-To start back up task to `Pool-1-backup` create dedicated volume that will store backups.
-In this example that is `backup-vm-100-disk-0`.
+To start a backup task to `Pool-1-backup`, create a dedicated volume to store the backups.
+In this example, that volume is named `backup-vm-100-disk-0`.
 
 ### Create `backup destination`
 
-Set volume `backup-vm-100-disk-0` as `backup destination`
+Designate the volume `backup-vm-100-disk-0` as the `backup destination`.
 
 ![set-backup-destination](https://github.com/user-attachments/assets/9707813f-e98b-4c70-ba93-e17254bf134e)
 
-Volume configured as `backup destination` will look like this:
+A volume configured as the `backup destination` appears as follows:
 
 ![set-backup-destination-done](https://github.com/user-attachments/assets/191a03d0-7a53-4f28-9352-d163b6a645d9)
 
 ### Enable backup task
-Add back up task for volume `v_vm-100-disk-0` located on `Pool-2`
+
+Add a backup task for the volume `v_vm-100-disk-0` on `Pool-2`.
 
 ![add-back-up-task](https://github.com/user-attachments/assets/df1fa376-19ea-4800-81c1-67058a925b9a)
 
@@ -99,52 +102,95 @@ Add back up task for volume `v_vm-100-disk-0` located on `Pool-2`
 ![add-back-up-task-2](https://github.com/user-attachments/assets/6ed75b1c-c3da-4a5e-91f3-3bf29ed0adab)
 ![add-back-up-task-3](https://github.com/user-attachments/assets/4d6f0dfa-1ff9-4ee9-aad2-479438f23141)
 
-The volume with configured back up task should look like:
+The volume with the configured backup task should look like:
 ![add-back-up-task-done-front](https://github.com/user-attachments/assets/c751ac7a-5004-4eef-a1cf-925f79b9dee8)
 
-Destination volume:
+
+The destination volume appears as follows:
 ![add-back-up-task-done-back](https://github.com/user-attachments/assets/4d9cade4-2275-481a-821a-106b89dc0137)
 
 
-For more detailed JovianDSS backup settup and configuration please check [Round the clock backup of everything with On- & Off-site Data Protection](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Round-the-clock-backup.pdf)
+For a more detailed guide on JovianDSS backup setup and configuration, please refer to the: [Round the clock backup of everything with On- & Off-site Data Protection](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Round-the-clock-backup.pdf)
 
 
 ## Recovery
 
+
 In case of major hardware failure that resulted in loss or temporal inability for JovianDSS nodes hosting `Pool-2` to operate user can recover latest state of `vm-100-disk-0` from backup stored in `backup-vm-100-disk-0` located on the `Pool-1-backup`.
+
+In the event of a major hardware failure that causes the JovianDSS nodes hosting `Pool-2` to become unavailable or lose data, you can recover the latest state of vm-100-disk-0 from the backup volume backup-vm-100-disk-0 on `Pool-1-backup`.
+
+
+### Disable affected `storage pool`
 
 ![backup-snapshots](https://github.com/user-attachments/assets/f8108b9a-c043-454b-8747-44e550d795bf)
 
 
-Disable `Pool-2` by setting `disable` flag to `1` and turn of VM.
+In the event that both nodes hosting `Pool-2` become inoperable due to a major malfunction, disable the `jdss-Pool-2` storage pool to prevent further error messages.
+To do this set the disable flag for Pool-2 to 1.
+Shut down the VMs with volumes related to it.
 
 ![pool-2-failure](https://github.com/user-attachments/assets/98039e4d-f7f5-4053-893f-e9fb23bf5e12)
 
-Detach disk related to `Pool-2` from VM.
+Detach the disk associated with `Pool-2` from the VM `debian-linux`.
 
 ![datach-disk-from-vm](https://github.com/user-attachments/assets/b9f9872a-5211-4ee2-a3db-a2eadc6390c1)
 
-Create a clone from snapshot user is interested in, with name with free index:
 
-![backup-clone](https://github.com/user-attachments/assets/37fa2878-a7ee-48ba-a82b-3c2699a163f0)
+### Cloning
 
+Create a clone from the desired snapshot, assigning it a name that includes the next available index:
+
+
+![backup-clone-redone](https://github.com/user-attachments/assets/752ffcb6-642c-45d3-ba70-c0ffb202a509)
+
+Config any additional parameters you deem necessary.
 
 ![backup-clone-2](https://github.com/user-attachments/assets/291a5f8e-56eb-47cc-abb1-0408ec0c49e2)
 
-
-![backup-clone-3](https://github.com/user-attachments/assets/03d7f43b-6013-4f6c-95e7-066454240309)
-
+Name the clone using naming conventions compliant with both the plugin and Proxmox standards:
 
 ```
 v_vm-100-disk-1
 ``` 
-Here `v_` is prefix indicating that this volume is managed by JovianDSS Proxmox plugin. And `vm-100-disk-1` name that will be seen for Proxmox VE cluster.
 
-Attach clone created in a previous step to VM:
+Here, the `v_` prefix indicates that the volume is managed by the JovianDSS Proxmox plugin, and `vm-100-disk-1` is the name displayed in the Proxmox VE cluster.
+
+![backup-clone-3](https://github.com/user-attachments/assets/03d7f43b-6013-4f6c-95e7-066454240309)
+
+
+### Restoring VM on new storage
+
+
+Attach the clone created in the previous step to the VM:
 
 ```bash
-qm set 100 --sata0 jdss-Pool-1-backup:vm-100-disk-1
+root@node1:/etc/network/interfaces.d# qm set 100 --sata0 jdss-Pool-1-backup:vm-100-disk-1
+update VM 100: -sata0 jdss-Pool-1-backup:vm-100-disk-1
 ```
 
+![backup-attached-re](https://github.com/user-attachments/assets/64d4e653-f779-4242-95ff-740c5ea0cf96)
+
+Once the clone is attached, you can replicate the VM to a more suitable storage target.
+For instance, you could clone it to local Proxmox VE storage or to a newly created JovianDSS pool - such as `Pool-0`.
+
+![vm-restore-101](https://github.com/user-attachments/assets/51dfc7e9-0001-4226-9081-7aba03c7d310)
 
 
+Alternatively, if you successfully restore the Pool-2 storage pool, ...
+
+![vm-restore-102-pool-2](https://github.com/user-attachments/assets/75275b32-a9f5-4527-9b65-3a056c26f65e)
+
+
+If necessary, mark the attached disk as `bootable` under `VM Options → Boot Order`.
+
+![boot-order](https://github.com/user-attachments/assets/85af5570-b52e-4a44-b3e9-b3450f85e9ab)
+
+
+## Clean up
+
+Once you’ve finished cloning the original VM from its backup-volume clone, delete the clone.
+
+![clean-broken-vm](https://github.com/user-attachments/assets/3d755a36-ffd1-4298-b437-04653d18a509)
+
+This operation deletes the clone volume created from a snapshot of `backup-vm-100-disk-0` without affecting the original snapshot. The backup destination volume remains intact for future use.
