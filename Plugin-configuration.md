@@ -374,7 +374,7 @@ joviandss: jdss-Pool-0
         disable 0
 ```
 
-<img width="1278" height="543" alt="one-pool-0" src="https://github.com/user-attachments/assets/f03d98fa-6e09-4720-820a-a1e88801bd55" />
+![one-pool-0](https://github.com/user-attachments/assets/f03d98fa-6e09-4720-820a-a1e88801bd55)
 
 
 
