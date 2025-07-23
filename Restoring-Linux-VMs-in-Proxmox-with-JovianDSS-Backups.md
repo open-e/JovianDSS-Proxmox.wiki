@@ -165,7 +165,7 @@ Here, the `v_` prefix indicates that the volume is managed by the JovianDSS Prox
 Attach the clone created in the previous step to the VM:
 
 ```bash
-root@node1:/etc/network/interfaces.d# qm set 100 --sata0 jdss-Pool-1-backup:vm-100-disk-1
+root@node1:# qm set 100 --sata0 jdss-Pool-1-backup:vm-100-disk-1
 update VM 100: -sata0 jdss-Pool-1-backup:vm-100-disk-1
 ```
 
