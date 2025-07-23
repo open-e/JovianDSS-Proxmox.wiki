@@ -83,6 +83,33 @@ Specifies the types of content stored on this backed. Since version 0.10.0, the 
 
     rootdir — container root-directory disks
 
+
+### target_prefix
+
+**Default**: iqn.2025-04.proxmox.joviandss.iscsi:
+
+**Type**: *string*
+
+**Required**: `False`
+
+The `target_prefix` is prepended to every iSCSI target created for a volume in a given storage pool.
+Each target name follows this pattern:
+
+ `<target_prefix>:vm-<vmID>-<index>`
+
+- <vmID> is the Proxmox VM or container ID.
+- <index> is a sequential number starting at 0, is needed to handle cases when single VM/Container require volume to be active at a same time that is restricted by [luns_per_target](#luns_per_target) property.
+
+Example:
+
+If your prefix is `iqn.2025-06.proxmox.pool-2`, the first target for VM 102 would be:
+
+For instance:  `iqn.2025-06.proxmox.pool-2:vm-102-0`.
+
+    Tip: Include the storage pool name in your `target_prefix` to avoid naming collisions when multiple Proxmox clusters share the same JovianDSS server with different `pools`.
+
+
+
 ### path
 
 **Default**: None
