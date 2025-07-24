@@ -97,6 +97,25 @@ To prevent unrelated devices from being managed by the multipath daemon, it is c
 
 In environments using the JovianDSS plugin, this approach excludes all devices except those provided by JovianDSS:
 ```
+defaults {
+    uid_attrs "sd:ID_SERIAL"
+    find_multipaths strict
+    uxsock_timeout 4000
+}
+
+devices {
+    device {
+        vendor                  "SCST_FIO|SCST_BIO"
+        product                 "*"
+        path_selector           "round-robin 0"
+        path_grouping_policy    multibus
+        rr_min_io               100
+        no_path_retry           queue
+        user_friendly_names     no
+        skip_kpartx             yes
+    }
+}
+
 blacklist {
     device {
         vendor ".*"
@@ -105,7 +124,8 @@ blacklist {
 
 blacklist_exceptions {
     device {
-        vendor "SCST_BIO"
+
+        vendor                  "SCST_FIO|SCST_BIO"
     }
 }
 ```
