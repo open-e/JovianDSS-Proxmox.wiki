@@ -69,8 +69,10 @@ Download the latest `deb` package from [JovianDSS Proxmox plugin GitHub release 
 
 Install it with the `apt` package manager on every Proxmox VE node in a cluster:
 ```bash
-apt install ./open-e-joviandss-proxmox-plugin_0.10.0.deb
+apt install ./open-e-joviandss-proxmox-plugin_0.10.4-0.deb
 ```
+
+**Note:** Version 0.10.4-0 or later is required for Proxmox VE 9.x compatibility. This version includes API v12 support and secure password storage.
 
 Restart the pvedaemon service to load the newly installed plugin:
 
@@ -118,6 +120,8 @@ REST API user password [mentioned before](#enable-rest-api), please do not forge
 user_password admin
 ```
 
+**Security Note:** Starting with version 0.10.4-0, passwords are automatically stored securely in `/etc/pve/priv/storage/joviandss/` and will not appear in the main `storage.cfg` file.
+
 Types of data that the JovianDSS plugin will store on the JovianDSS side (virtual machine and container disks):
 ```
 content images,rootdir
@@ -154,7 +158,6 @@ Resulting config record should look like:
 joviandss: jdss-Pool-0
         pool_name Pool-0
         user_name admin
-        user_password admin
         content images,rootdir
         ssl_cert_verify 0
         control_addresses 192.168.21.100
@@ -163,14 +166,25 @@ joviandss: jdss-Pool-0
         shared 1
 ```
 
+**Note:** The `user_password` line will not appear in `storage.cfg` as passwords are now stored securely in separate files for enhanced security.
+
 ### Running pvesm
 
 You can achieve the same configuration by passing plugin options directly to `pvesm` as CLI arguments:
 
 ```bash
-pvesm add joviandss jdss-Pool-0-cmd --pool_name Pool-0 --user_name admin --user_password <your_password> --content images,rootdir --ssl_cert_verify 0 --control_addresses 192.168.21.100 --data_addresses 192.168.41.100 --path /mnt/pve/jdss-Pool-0 --shared 1
+pvesm add joviandss jdss-Pool-0 \
+  --pool_name Pool-0 \
+  --user_name admin \
+  --user_password <your_password> \
+  --content images,rootdir \
+  --ssl_cert_verify 0 \
+  --control_addresses 192.168.21.100 \
+  --data_addresses 192.168.41.100 \
+  --path /mnt/pve/jdss-Pool-0 \
+  --shared 1
 ```
-Replace <your_password> with your secure password.
+Replace `<your_password>` with your secure password. The password will be automatically stored securely in `/etc/pve/priv/storage/joviandss/` and removed from the main configuration.
 
 [More about ProxmoxVE storage configuration can be found here](https://pve.proxmox.com/wiki/Storage)
 
