@@ -39,7 +39,6 @@ joviandss: jdss-Pool-0
         disable 0
         target_prefix iqn.2025-06.proxmox.pool-0
         user_name admin
-        user_password admin
         ssl_cert_verify 0
         control_addresses 192.168.21.100
         control_port 82
@@ -50,6 +49,8 @@ joviandss: jdss-Pool-0
         block_size 32K
         log_file /var/log/joviandss/joviandss.log
 ```
+
+**Note**: The `user_password` line does not appear in storage.cfg as passwords are stored securely in `/etc/pve/priv/storage/joviandss/jdss-Pool-0.pw`
 
 ### pool_name
 
@@ -195,7 +196,16 @@ Configure it in the JovianDSS web UI under the REST API settings. For details, s
 
 **Required**: `True`
 
-The `user_password` property specifies the JovianDSS REST API password the plugin uses for authentication and command execution. Configure it in the JovianDSS web UI under the REST API settings. For details, see:
+**Security Note**: Starting with plugin version 0.10.4-0, the `user_password` property is handled as a sensitive parameter and stored securely in `/etc/pve/priv/storage/joviandss/<storage-id>.pw` instead of appearing in the main `storage.cfg` file.
+
+The `user_password` property specifies the JovianDSS REST API password the plugin uses for authentication and command execution. Configure it in the JovianDSS web UI under the REST API settings.
+
+**Usage**:
+- When using `pvesm add` command: Include `--user_password <password>` and it will be automatically stored securely
+- When manually editing storage.cfg: The password line will not appear in the file after being processed
+- To view the stored password: Check `/etc/pve/priv/storage/joviandss/<storage-id>.pw`
+
+For details on REST API configuration, see:
 - [Quick Start: Enabling the REST API](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start#enable-rest-api)
 - [Advanced Metro HA Cluster Step-by-Step (2-rings)](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
 
@@ -368,7 +378,6 @@ joviandss: jdss-Pool-0
         ssl_cert_verify 0
         thin_provisioning 1
         user_name admin
-        user_password admin
         debug 1
         log_file /var/log/joviandss/jdss-Pool-0.log
         disable 0
@@ -444,7 +453,6 @@ joviandss: jdss-Pool-0
         ssl_cert_verify 0
         thin_provisioning 1
         user_name admin
-        user_password admin
         debug 1
         log_file /var/log/joviandss/jdss-Pool-0.log
         disable 0
@@ -462,7 +470,6 @@ joviandss: jdss-Pool-2
         ssl_cert_verify 0
         thin_provisioning 1
         user_name admin
-        user_password admin
         log_file /var/log/joviandss/jdss-Pool-2.log
         disable 0
 ```
@@ -493,7 +500,6 @@ joviandss: jdss-Pool-2
         ssl_cert_verify 0
         thin_provisioning 1
         user_name admin
-        user_password admin
         log_file /var/log/joviandss/jdss-Pool-2.log
         disable 0
 ```
