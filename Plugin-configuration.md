@@ -46,7 +46,7 @@ joviandss: jdss-Pool-0
         data_port 3260
         thin_provisioning 1
         luns_per_target 8
-        block_size 32K
+        block_size 16K
         log_file /var/log/joviandss/joviandss.log
 ```
 
