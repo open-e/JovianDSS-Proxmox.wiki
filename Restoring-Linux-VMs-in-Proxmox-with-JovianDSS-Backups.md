@@ -1,6 +1,8 @@
 JovianDSS provides a volume-backup feature.
 
-This guide describes how to use it with the JovianDSS Proxmox plugin. In our example, we’ll assume a cluster of two JovianDSS nodes plus a single backup node.
+This guide describes how to use it with the JovianDSS Proxmox plugin. In our example, we'll assume a cluster of two JovianDSS nodes plus a single backup node.
+
+> **Important**: Proxmox VE's built-in backup functionality does not back up snapshots created with the JovianDSS plugin. Only the base volume data is included in Proxmox backups. For complete data protection including snapshots, use JovianDSS's native backup features as described in this guide.
 
 This configuration builds on the setup introduced in the Networking article.
 

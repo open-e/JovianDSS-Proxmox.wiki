@@ -2,6 +2,8 @@
 
 In this guide we will show how to configure backup of Proxmox container and VM data located on JovianDSS storage.
 
+> **Important**: Proxmox VE's built-in backup functionality does not back up snapshots created with the JovianDSS plugin. Only the base volume data is included in Proxmox backups. For complete data protection including snapshots, use JovianDSS's native backup features as described in this guide.
+
 For this purpose we will use 2 JovianDSS storage's:
 
 Pool `Pool-0` has 2 virtual IP's: 192.168.21.100, 192.168.31.100

@@ -284,17 +284,19 @@ If not set, the default port 3260 is used.
 
 ### thin_provisioning
 
-**Default**: `0`
+**Default**: `1`
 
 **Type**: *boolean*
 
 **Required**: `False`
 
-Controls whether new volumes on the JovianDSS side are thin-provisioned.
+Controls whether new volumes created on JovianDSS are thin-provisioned.
 
-This setting does not affect existing volumes.
-When `thin_provisioning 1`, only volumes created thereafter are provisioned as thin — no capacity is pre-allocated.
-Storage is dynamically allocated from the hosting JovianDSS `pool` up to the size specified at creation or resize.
+When enabled, new volumes are created with minimal initial allocation on JovianDSS. Additional space is allocated from the target pool as data is written.
+
+To create thick-provisioned volumes, set `thin_provisioning 0`. This affects only volumes created after the change; thick volumes consume their full capacity at creation time.
+
+Changing this setting does not affect existing volumes.
 
 ### luns_per_target
 
