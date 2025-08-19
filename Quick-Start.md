@@ -65,14 +65,11 @@ Possible source of issues: routing problems. If you encounter connectivity issue
 
 ### Installation
 
-Download the latest `deb` package from [JovianDSS Proxmox plugin GitHub release page](https://github.com/open-e/JovianDSS-Proxmox/releases).
+Install latest plugin on all nodes in a cluster by running command:
 
-Install it with the `apt` package manager on every Proxmox VE node in a cluster:
 ```bash
-apt install ./open-e-joviandss-proxmox-plugin_0.10.4-0.deb
+curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --no-restart
 ```
-
-**Note:** Version 0.10.4-0 or later is required for Proxmox VE 9.x compatibility. This version includes API v12 support and secure password storage.
 
 Restart the pvedaemon service to load the newly installed plugin:
 
