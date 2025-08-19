@@ -65,7 +65,7 @@ Possible source of issues: routing problems. If you encounter connectivity issue
 
 ### Installation
 
-Install latest plugin on all nodes in a cluster by running command:
+Install latest plugin on all nodes in a cluster by running following command on any Proxmox VE server:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --no-restart
@@ -75,6 +75,11 @@ Restart the pvedaemon service to load the newly installed plugin:
 
 ```bash
 systemctl restart pvedaemon
+```
+
+It is possible to check current version of a plugin by running:
+```bash
+dpkg-query -W -f='${Version}\n' open-e-joviandss-proxmox-plugin
 ```
 
 ## Configuration
