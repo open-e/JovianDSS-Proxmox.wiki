@@ -77,7 +77,7 @@ Restart the pvedaemon service to load the newly installed plugin:
 systemctl restart pvedaemon
 ```
 
-It is possible to check current version of a plugin by running:
+To check the current version of the installed plugin, run the following script:
 ```bash
 dpkg-query -W -f='${Version}\n' open-e-joviandss-proxmox-plugin
 ```
