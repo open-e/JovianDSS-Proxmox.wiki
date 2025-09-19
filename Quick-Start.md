@@ -68,7 +68,7 @@ Possible source of issues: routing problems. If you encounter connectivity issue
 Install latest plugin on all nodes in a cluster by running following command on any Proxmox VE server:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --no-restart
+curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes
 ```
 
 Restart the pvedaemon service to load the newly installed plugin:
