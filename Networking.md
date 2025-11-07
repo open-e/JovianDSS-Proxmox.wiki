@@ -30,7 +30,7 @@ data_addresses 192.168.29.102,192.168.30.102
 
 When a virtual machine is created and started (for example, VM 100 with a single disk `vm-100-disk-0`
 
-    1. The plugin creates an iSCSI target on JovianDSS — `iqn.2025-04.proxmox.joviandss.iscsi:vm-100-0` — and assigns the VIP addresses `192.168.29.100` `192.168.30.100` to the target `iqn.2025-04.proxmox.joviandss.iscsi:vm-100-0`.
+    1. The plugin creates an iSCSI target on JovianDSS — `iqn.2025-04.proxmox.joviandss.iscsi:vm-100-0` — and assigns the VIP addresses `192.168.29.102` `192.168.30.102` to the target `iqn.2025-04.proxmox.joviandss.iscsi:vm-100-0`.
     
     2. The plugin creates the corresponding iSCSI record on the Proxmox VE server that is hosting the virtual machine.
 
@@ -53,7 +53,7 @@ When a virtual machine is created and started (for example, VM 100 with a single
 
     If no VIP addresses are assigned to the JovianDSS pool, volume provisioning to the Proxmox VE server over iSCSI fails:
     ```
-    TASK ERROR: Unable to identify VIP name for ip's: 192.168.40.100,192.168.40.100. Please make sure that VIP are assigned to the Pool 
+    TASK ERROR: Unable to identify VIP name for ip's: 192.168.29.102,192.168.30.102. Please make sure that VIP are assigned to the Pool 
     ```
 
 
