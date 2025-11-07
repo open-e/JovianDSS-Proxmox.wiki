@@ -79,12 +79,13 @@ Never create multiple storage `pool` records with the same `pool_name`, as doing
 
 **Supported values**: `images` `rootdir`
 
-Specifies the types of content stored on this backed. Since version 0.10.0, the joviandss plugin supports only two formats:
+Specifies the types of content stored on this backed. `joviandss` plugin supports only two formats:
 
     images — VM disk images
 
     rootdir — container root-directory disks
 
+To store other content types on JovianDSS, please use the [NFS plugin](https://www.open-e.com/site_media/download/documents/howtoresource/Open-E_Jovian_DSS_with_NFS_for_Proxmox_VE_Best_Practices_Guide_1.00.pdf)
 
 ### target_prefix
 
