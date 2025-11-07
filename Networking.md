@@ -12,11 +12,10 @@ Since version 0.10, the plugin routes all iSCSI data transfers exclusively throu
 
 #### Configuration
 
-1. VIP's addresses allocated (e.g.`192.168.28.102`,`192.168.29.102`, `192.168.30.102`) to the JovianDSS `Pool`, [see the JovianDSS VIPs section for details](#joviandss-vips)
-2. The [contoll_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#control_addresses) property in `storage.cfg` lists the VIPs that will be used to transfer management requests over JovianDSS REST API. [contoll_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#control_addresses) are provided as a comma-separated list.
-3. The [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses) property in `storage.cfg` lists the VIP addresses allocated to the JovianDSS `Pool` as a comma-separated list (192.168.29.102,192.168.30.102).
-Virtual IP addresses assigned to the pool must be accessible from the Proxmox VE server; see the [Routing example section for details](#routing-example).
-4. The [user_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_name) and [user_password](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_password) properties in `storage.cfg` that specify user credentials that will be used to send commands to JovianDSS REST API over [contoll_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#control_addresses). [user_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_name) and [user_password](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_password) must be the same across all nodes sharing Pool in [High Availability Cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/)
+1. VIP addresses allocated (e.g.`192.168.28.102`,`192.168.29.102`, `192.168.30.102`) to the JovianDSS `Pool`, [see the JovianDSS VIPs section for details](#joviandss-vips)
+2. The [control_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#control_addresses) property in `storage.cfg` used to send management requests over the JovianDSS REST API. These addresses are provided as a comma-separated list.
+3. The [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses) property in storage.cfg specifies the VIPs allocated to the JovianDSS `Pool` for data transfer, also as a comma-separated list (e.g., 192.168.29.102,192.168.30.102). These VIPs must be accessible from the Proxmox VE server. See the Routing example section for details](#routing-example).
+4. The [user_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_name) and [user_password](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_password) properties in `storage.cfg` define the user credentials used to authenticate with the JovianDSS REST API via the [control_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#control_addresses). [user_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_name) and [user_password](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_password) must be consistent across all nodes in the [High Availability Cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) cluster that share the pool.
 
 ```
 ...
@@ -58,11 +57,11 @@ When a virtual machine is created and started (for example, VM 100 with a single
     ```
 
 
-If currently active JovianDSS server suffers critical hardware malfunction, Pool will automatically migrate to backup node.
+If currently active JovianDSS server experiences a critical hardware failure, the `Pool` will automatically migrate to backup node.
 
-Both [contoll_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#control_addresses) and [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses) assigned to the same JovianDSS Pool will migrate to back up node in [High Availability cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) along side with iSCSI targets and currently running connections.
+Both [control_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#control_addresses) and [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses) assigned to the same JovianDSS `Pool` will migrate to the backup node within [High Availability cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/), along with the iSCSI targets and active connections.
 
-The Proxmox plugin and Virtual machined supported by it will continue operating using same VIPs address.
+The Proxmox plugin, along with the virtual machines it supports, will continue to operate using the same VIP addresses.
 
 ## JovianDSS VIPs
 
