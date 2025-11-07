@@ -97,13 +97,7 @@ The recommended approach is to use the `pvesm` command, which automatically hand
 
 Create the storage configuration using the `pvesm add` command with this general format:
 
-Make sure that directory for `--path` property exists.
 
-Directory can be created by running:
-
-```
-mkdir -r <directory_path>
-```
 
 ```bash
 pvesm add joviandss <storage_pool_name> \
@@ -116,6 +110,13 @@ pvesm add joviandss <storage_pool_name> \
   --data_addresses <iscsi_data_vips> \
   --path <directory_path> \
   --shared 1
+```
+
+Make sure that directory for `--path` property exists on every node in Proxmox VE cluster.
+Directory can be created by running:
+
+```
+mkdir -r <directory_path>
 ```
 
 #### Understanding the parameters
