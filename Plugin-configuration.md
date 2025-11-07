@@ -250,7 +250,7 @@ joviandss: jdss-Pool-0
         ...
 ```
 
-If [data_addresses](#data_addresses) is not specified, the plugin falls back to using `control_addresses` for iSCSI data transfer.
+If no dedicated VIP is available for `control_addresses`, it is recommended to use one or more `data_addresses`.
 
 **IMPORTANT!**
 
