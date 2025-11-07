@@ -242,6 +242,8 @@ A comma-separated list of IP addresses used to send REST requests to JovianDSS.
 The plugin cycles through these addresses in round-robin fashion—retrying up to three times before giving up on a command.
 If [data_addresses](#data_addresses) is not specified, the plugin falls back to using `control_addresses` for iSCSI data transfer.
 
+It is recommended to use VIPs(Virtual IP addresses) for `control_addresses` as it allows leveraging [JovianDSS High Availability](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/).
+
 
 ### control_port
 
@@ -251,7 +253,7 @@ If [data_addresses](#data_addresses) is not specified, the plugin falls back to 
 
 **Required**: `False`
 
-Specifies the TCP port used for REST commands to JovianDSS over all entries in [control_addresses](#controll_addresses).
+Specifies the TCP port used for REST commands to JovianDSS over all entries in [control_addresses](#control_addresses).
 JovianDSS accepts connections only over SSL/TLS; changing this port does not alter the protocol.
 
 
