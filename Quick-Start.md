@@ -108,16 +108,16 @@ pvesm add joviandss <storage_pool_name> \
 #### Understanding the parameters
 
 Below are explanations for each parameter used in the command above:
-
 - **storage_pool_name** - Name as it appears in Proxmox VE UI and CLI (choose something concise like `jdss-Pool-0`)
-- **joviandss_pool_name** - Pool name that exists on your JovianDSS storage system (e.g., `Pool-0`)
-- **rest_api_username/password** - Credentials configured in JovianDSS REST API settings
-- **content** - Types of data to store (`images` for VM disks, `rootdir` for containers)
-- **ssl_cert_verify** - Set to `0` to accept self-signed certificates
-- **rest_api_vips** - Comma-separated list of VIP addresses for JovianDSS REST API communication
-- **iscsi_data_vips** - Comma-separated list of VIP addresses assigned to the JovianDSS pool for iSCSI data
-- **directory_path** - Directory path for plugin reference (not actually used by the plugin)
-- **shared** - Set to `1` to allow VM migration within the Proxmox cluster
+- [pool_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#pool_name) with **<joviandss_pool_name>** - Pool name that exists on your JovianDSS storage system (e.g., `Pool-0`)
+- [user_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_name)/[user_password](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_password) with **<rest_api_username/rest_api_password>** - Credentials configured in JovianDSS REST API settings. Both of them must be identical across all nodes in the [High Availability Cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) that share same [pool_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#pool_name) for failover to function correctly
+- [content](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#content) with **images,rootdir** - Types of data to store (`images` for VM disks, `rootdir` for containers)
+- [ssl_cert_verify](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#ssl_cert_verify) with **0** - Set to `0` to accept self-signed certificates
+- [control_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#control_addresses) with **<rest_api_vips>** - Comma-separated list of VIP addresses for JovianDSS REST API communication.
+It is recommended to have `control_addresses` as VIPs because it is required for [High Availability Cluster feature](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) to function.
+- [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses) with **<iscsi_data_vips>** - Comma-separated list of VIP addresses for JovianDSS iSCSI data transfer
+- [path](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#path) with **<directory_path>** - Directory path for plugin reference (not actually used by the plugin, but required by Proxmox VE)
+- [shared](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#shared) with **1** - Set to `1` to allow VM migration within the Proxmox cluster
 
 For the complete list of available options, see the [configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-configuration).
 
