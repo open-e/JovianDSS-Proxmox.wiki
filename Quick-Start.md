@@ -71,6 +71,11 @@ Install latest plugin on all nodes in a cluster by running following command on 
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes
 ```
 
+To check latest `pre-release` run:
+```bash
+curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --pre --all-nodes
+```
+
 Restart the pvedaemon service to load the newly installed plugin:
 
 ```bash
@@ -91,6 +96,14 @@ The recommended approach is to use the `pvesm` command, which automatically hand
 ### Using pvesm command (Recommended)
 
 Create the storage configuration using the `pvesm add` command with this general format:
+
+Make sure that directory for `--path` property exists.
+
+Directory can be created by running:
+
+```
+mkdir -r <directory_path>
+```
 
 ```bash
 pvesm add joviandss <storage_pool_name> \
@@ -127,6 +140,7 @@ Let's configure a concrete example where:
 - JovianDSS has pool `Pool-0`
 - REST API available at VIP `192.168.21.100` with credentials `admin/admin`
 - Data transfer should be conducted over VIP `192.168.41.100` assigned to Pool-0
+
 
 ```bash
 pvesm add joviandss jdss-Pool-0 \
