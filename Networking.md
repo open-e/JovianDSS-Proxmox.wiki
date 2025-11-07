@@ -6,6 +6,7 @@ The JovianDSS Proxmox plugin integrates JovianDSS with Proxmox VE, giving you un
 
 The plugin manages volumes on the JovianDSS side—allocating, deleting, snapshotting, and reverting them—and exposes those volumes to Proxmox VE over iSCSI.
 Volume data travels only over the VIP addresses specified in `data_addresses` within your `storage.cfg` file.
+
 The plugin routes all iSCSI data transfers exclusively through these VIP addresses.
 
 ### How it works
