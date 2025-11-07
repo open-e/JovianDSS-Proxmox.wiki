@@ -41,9 +41,9 @@ joviandss: jdss-Pool-0
         target_prefix iqn.2025-06.proxmox.pool-0
         user_name admin
         ssl_cert_verify 0
-        control_addresses 192.168.21.100
+        control_addresses 192.168.28.100
         control_port 82
-        data_addresses 192.168.41.100
+        data_addresses 192.168.29.100
         data_port 3260
         thin_provisioning 1
         luns_per_target 8
@@ -242,7 +242,17 @@ Check following JovianDSS guides:
 
 A comma-separated list of IP addresses used to send REST requests to JovianDSS.
 The plugin cycles through these addresses in round-robin fashion—retrying up to three times before giving up on a command.
+
+```
+joviandss: jdss-Pool-0
+        ...
+        control_addresses 192.168.27.102,192.168.28.102
+        ...
+```
+
 If [data_addresses](#data_addresses) is not specified, the plugin falls back to using `control_addresses` for iSCSI data transfer.
+
+**IMPORTANT!**
 
 For [JovianDSS High Availability cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) setup user **MUST** use VIPs(Virtual IP addresses) for `control_addresses` as it allows dynamic access to the `Pool`.
 
