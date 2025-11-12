@@ -1,4 +1,3 @@
-# Installation script
 
 JovianDSS Proxmox plugin can be installed with `install.pl` script.
 
