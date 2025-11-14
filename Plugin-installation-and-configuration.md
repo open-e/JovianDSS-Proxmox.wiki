@@ -13,12 +13,12 @@ The easiest way to install the JovianDSS Proxmox plugin is using our automated i
 
 **Install on all cluster nodes:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --no-restart
+curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes
 ```
 
 **Remove from all cluster nodes:**
 ```bash
-curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --remove --all-nodes --no-restart
+curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --remove --all-nodes
 ```
 
 **Note:** The `--no-restart` flag prevents automatic pvedaemon restart, allowing you to configure the plugin before restarting services manually.
