@@ -109,15 +109,10 @@ pvesm add joviandss <storage_pool_name> \
   --control_addresses <rest_api_vips> \
   --data_addresses <iscsi_data_vips> \
   --path <directory_path> \
+  --create-base-path 1 \
   --shared 1
 ```
 
-Make sure that directory for `--path` property exists on every node in Proxmox VE cluster.
-Directory can be created by running:
-
-```
-mkdir -r <directory_path>
-```
 
 #### Understanding the parameters
 
@@ -131,6 +126,7 @@ Below are explanations for each parameter used in the command above:
 It is recommended to have `control_addresses` as VIPs, as this is required for the [High Availability Cluster feature](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) to function properly.
 - [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses) with **<iscsi_data_vips>** - Comma-separated list of VIP addresses used for communication with the JovianDSS iSCSI.
 - [path](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#path) with **<directory_path>** - Directory path for plugin reference (not actually used by the plugin, but required by Proxmox VE)
+- [create-base-path](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#create-base-path) with **1** - Set to 1 to automatically create `path` directory
 - [shared](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#shared) with **1** - Set to `1` to allow VM migration within the Proxmox cluster
 
 For the complete list of available options, see the [configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-configuration).
@@ -153,6 +149,7 @@ pvesm add joviandss jdss-Pool-0 \
   --control_addresses 192.168.21.100 \
   --data_addresses 192.168.41.100 \
   --path /mnt/pve/jdss-Pool-0 \
+  --create-base-path 1 \
   --shared 1
 ```
 
@@ -217,6 +214,7 @@ joviandss: jdss-Pool-0
         control_addresses 192.168.21.100
         data_addresses 192.168.41.100
         path /mnt/pve/jdss-Pool-0
+        create-base-path 1
         shared 1
         debug 1
         log_file /var/log/joviandss/joviandss-pool-0.log
