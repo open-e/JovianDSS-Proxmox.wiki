@@ -133,7 +133,7 @@ Instead, the plugin attaches iSCSI block devices and creates multipath devices a
 
 **Required**: `False`
 
-Creates `path` directory if it does not exists.
+Creates [path](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#path) directory if it does not exists.
 
 
 ### shared
