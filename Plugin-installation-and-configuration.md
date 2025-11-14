@@ -21,8 +21,6 @@ curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/insta
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --remove --all-nodes
 ```
 
-**Note:** The `--no-restart` flag prevents automatic pvedaemon restart, allowing you to configure the plugin before restarting services manually.
-
 ### Additional Options
 
 ```bash
@@ -33,11 +31,13 @@ curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/insta
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --pre --all-nodes
 
 # Install specific version on all nodes
-curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --version v0.10.5 --all-nodes
+curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --version v0.10.9 --all-nodes
 
 # Test installation without making changes
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --dry-run --all-nodes
 ```
+
+More about installation script can be found at [here](https://github.com/open-e/JovianDSS-Proxmox/wiki/Installation-script).
 
 ### Download and Run Locally
 
@@ -49,7 +49,7 @@ curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/insta
 
 # Make it executable and run
 chmod +x install.pl
-./install.pl --all-nodes --no-restart
+./install.pl --all-nodes
 
 # View available options
 ./install.pl --help
@@ -115,6 +115,6 @@ make uninstall
 
 ## Configuration
 
-For a concise walkthrough, see the [Quick Start guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start).
+For a concise walk-through, see the [Quick Start guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start).
 
 For a full listing of all configuration options and their meanings, refer to the [Plugin Configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration).
