@@ -125,6 +125,16 @@ The folder associated with the JovianDSS Proxmox plugin—intended to host disks
 
 Instead, the plugin attaches iSCSI block devices and creates multipath devices as needed; once a block device appears under `/dev/...` on the Proxmox node, the plugin registers it with the Proxmox VE storage subsystem.
 
+### create-base-path
+
+**Default**: None
+
+**Type**: *bool*
+
+**Required**: `False`
+
+Creates `path` directory if it does not exists.
+
 
 ### shared
 
