@@ -168,6 +168,7 @@ joviandss: jdss-Pool-0
         control_addresses 192.168.21.100
         data_addresses 192.168.41.100
         path /mnt/pve/jdss-Pool-0
+        create-base-path 1
         shared 1
 ```
 
@@ -208,7 +209,6 @@ With debugging enabled, the plugin configuration dump will include the debug lin
 joviandss: jdss-Pool-0
         pool_name Pool-0
         user_name admin
-        user_password admin
         content images,rootdir
         ssl_cert_verify 0
         control_addresses 192.168.21.100
