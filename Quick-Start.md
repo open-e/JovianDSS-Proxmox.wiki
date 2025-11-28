@@ -73,6 +73,14 @@ To check the current version of the installed plugin, run the following script:
 dpkg-query -W -f='${Version}\n' open-e-joviandss-proxmox-plugin
 ```
 
+To update to a newer version, the user must re-run the installation script.
+
+The script will automatically install the latest release, or a pre-release version if specified.
+
+To downgrade, the current plugin must be removed first.
+For more information, please refer to the [Installation script](https://github.com/open-e/JovianDSS-Proxmox/wiki/Installation-script).
+
+
 ## Configuration
 
 Next, make Proxmox aware of the plugin by creating a storage pool configuration.
