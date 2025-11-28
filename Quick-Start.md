@@ -45,20 +45,6 @@ Test the REST API address:
 root@pve-node1:~# ping -c 5 192.168.21.100
 ```
 
-If connectivity is good, you’ll see output similar to:
-
-```
-PING 192.168.21.100 (192.168.21.100) 56(84) bytes of data.
-64 bytes from 192.168.21.100: icmp_seq=1 ttl=64 time=0.258 ms
-64 bytes from 192.168.21.100: icmp_seq=2 ttl=64 time=0.336 ms
-64 bytes from 192.168.21.100: icmp_seq=3 ttl=64 time=0.323 ms
-64 bytes from 192.168.21.100: icmp_seq=4 ttl=64 time=0.357 ms
-64 bytes from 192.168.21.100: icmp_seq=5 ttl=64 time=0.291 ms
-
---- 192.168.21.100 ping statistics ---
-5 packets transmitted, 5 received, 0% packet loss, time 4101ms
-rtt min/avg/max/mdev = 0.258/0.313/0.357/0.034 ms
-```
 Possible source of issues: routing problems. If you encounter connectivity issues, check the [Network Configuration Guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking).
 
 **Ensure that both the REST API and VIP addresses are accessible from every node in the cluster.**
