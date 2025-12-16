@@ -89,9 +89,9 @@ If you encounter issues:
 
 After installation, proceed to the [Configuration](#configuration) section to set up storage configurations.
 
-## Automated Removal (Recommended)
+## Automated Removal
 
-Automated removal from all nodes in a cluster can be accomplished by invouking isntallation script with `--remove` flag:
+Automated removal from all nodes in the cluster can be accomplished by invoking the installation script with the --remove flag:"
 
 **Remove from all cluster nodes**
 
@@ -99,7 +99,7 @@ Automated removal from all nodes in a cluster can be accomplished by invouking i
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --remove --all-nodes
 ```
 
-In a same manner removal from a single node can be done by:
+In the same manner, removal from a single node can be done using:
 
 **Remove from a single node**
 
