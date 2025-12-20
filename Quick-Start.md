@@ -77,7 +77,8 @@ To update to a newest version, the user must re-run the installation script.
 
 The script will automatically install the latest release, or a pre-release version if specified.
 
-To downgrade, the current plugin must be removed first.
+To downgrade, the current plugin use `--allow-downgrades` flag.
+
 For more information, please refer to the [Installation script](https://github.com/open-e/JovianDSS-Proxmox/wiki/Installation-script).
 
 
