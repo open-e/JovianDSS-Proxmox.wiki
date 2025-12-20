@@ -112,6 +112,25 @@ Show what would be done without actually executing the commands. Useful for test
 
 Use the `--reinstall` apt flag during package installation. This forces reinstallation even if the package is already installed.
 
+### allow-downgrades
+
+**Default**: `False`
+
+
+Allow installing older package versions. By default, apt prevents downgrading packages as it can cause compatibility issues. Use this flag when you need to roll back to a previous version.
+
+
+**Warning**: Downgrading packages can cause configuration incompatibilities or data issues.
+
+### assume-yes
+
+**Default**: `False`
+
+
+Automatically answer "yes" to all prompts. This enables non-interactive mode, useful for automation scripts and CI/CD pipelines.
+
+Without this flag, the installer prompts for confirmation before installing or removing packages on cluster nodes. With `--assume-yes`, the installer proceeds automatically without user interaction.
+
 ### verbose
 
 **Default**: `False`
