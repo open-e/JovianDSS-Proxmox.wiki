@@ -62,10 +62,12 @@ To check latest `pre-release` run:
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --pre --all-nodes --add-default-multipath-config
 ```
 
-Restart the pvedaemon service to load the newly installed plugin:
+Restart Proxmox VE services to make them aware of the newly installed plugin:
 
 ```bash
 systemctl restart pvedaemon
+systemctl restart pve-ha-lrm.service
+systemctl restart pve-ha-crm.service
 ```
 
 To check the current version of the installed plugin, run the following script:
