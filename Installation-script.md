@@ -131,6 +131,19 @@ Automatically answer "yes" to all prompts. This enables non-interactive mode, us
 
 Without this flag, the installer prompts for confirmation before installing or removing packages on cluster nodes. With `--assume-yes`, the installer proceeds automatically without user interaction.
 
+### assume-max-workers-one-yes
+
+**Default**: `False`
+
+
+Automatically set the Proxmox cluster option `Maximal Workers/bulk-action` to `1` without prompting.
+This is recommended to prevent concurrent worker locking issues observed with the plugin.
+
+Example:
+```bash
+./install.pl --all-nodes --assume-max-workers-one-yes
+```
+
 ### verbose
 
 **Default**: `False`
