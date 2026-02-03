@@ -8,7 +8,7 @@ This recommendations aims to prevent user from inflicting self harm due to missm
 
 
 
-### Do not delete Proxmox-managed volumes via the JovianDSS UI
+## Do not delete Proxmox-managed volumes via the JovianDSS UI
 
 Volumes created and managed by Proxmox **must not be deleted directly from the JovianDSS Web UI**.
 Proxmox maintains its own internal state and metadata for managed volumes, and deleting them outside of Proxmox can lead to orphaned resources, broken VM configurations, or failed storage operations.
@@ -27,7 +27,7 @@ pvesm free jdss-Pool-0:vm-100-disk-4
 Such volumes are very likely in active use by a virtual machine, container, or internal Proxmox service. Deleting them directly from JovianDSS interferes may result in immediate data loss, VM failure, or inconsistent behavior of Proxmox storage services.
 
 
-### VM/Container assigned to HA should not be managed directly by User
+## VM/Container assigned to HA should not be managed directly by User
 
 High Availability (**HA**)–managed virtual machines and containers are governed by Proxmox **HA** policies. Operations such as rollback, migration, or other direct state-changing actions are not recommended while a resource is under active **HA** control, as they may conflict with **HA** rules and trigger unexpected recovery actions (for example, automatic restarts or failovers). In such cases, a rollback or similar operation may be blocked or fail, even though the underlying storage is functioning correctly.
 
