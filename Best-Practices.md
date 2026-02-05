@@ -1,3 +1,5 @@
+# Open-E JovianDSS Proxmox VE Plugin Best Practices
+
 The following recommendations describe **supported and safe usage patterns** when operating Proxmox together with JovianDSS through the JovianDSS Proxmox Plugin.
 They are intended to help prevent accidental data loss, service disruption, or inconsistent system state caused by bypassing Proxmox resource management.
 
