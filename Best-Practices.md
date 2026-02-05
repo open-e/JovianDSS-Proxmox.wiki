@@ -12,7 +12,7 @@ Volumes created and managed by **Proxmox VE** must not be deleted directly from 
 
 **Proxmox VE** maintains its own internal state and metadata for managed volumes,
 
-and removing them outside of **Proxmox VE* can lead to orphaned resources, broken VM/CT configurations,
+and removing them outside of **Proxmox VE** can lead to orphaned resources, broken VM/CT configurations,
 
 failed storage operations, and data loss.
 
@@ -22,18 +22,11 @@ For example, to delete a **Proxmox VE**-managed volume:
 ```bash
 pvesm free jdss-Pool-0:vm-100-disk-4
 ```
+## VMs/Containers Assigned to Proxmox VE HA
 
+Virtual machines or containers assigned to **Proxmox VE High Availability (HA)** should not be managed directly by users through operations such as rollback, migration, or direct state changes while they are under active **Proxmox VE HA** control. These actions may conflict with **Proxmox VE HA** rules, trigger automatic recovery behavior, or be blocked despite underlying storage being healthy.
 
-#### Important notice regarding iSCSI volumes
+To safely perform such operations:
 
-**IMPORTANT**: Never delete volumes that are attached to an iSCSI target created or managed by the Proxmox plugin.
-
-Such volumes are very likely in active use by a virtual machine, container, or internal Proxmox service. Deleting them directly from JovianDSS interferes may result in immediate data loss, VM failure, or inconsistent behavior of Proxmox storage services.
-
-
-## VM/Container assigned to HA should not be managed directly by User
-
-High Availability (**HA**)–managed virtual machines and containers are governed by Proxmox **HA** policies. Operations such as rollback, migration, or other direct state-changing actions are not recommended while a resource is under active **HA** control, as they may conflict with **HA** rules and trigger unexpected recovery actions (for example, automatic restarts or failovers). In such cases, a rollback or similar operation may be blocked or fail, even though the underlying storage is functioning correctly.
-
-To safely perform these operations, users must first adjust the **HA** state of the affected **VM** or container by temporarily disabling **HA** management or marking the resource as `ignored` in **HA**. This ensures that **HA** does not interfere with the requested operation. Failures caused by **HA** restrictions are expected behavior and do not indicate a malfunction of the storage plugin.
-
+  - First adjust the Proxmox VE HA state of the VM/CT (for example by disabling HA for that resource or marking it as ignored in HA).
+  - Then perform the desired action once HA will not interfere.
