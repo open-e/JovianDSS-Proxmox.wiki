@@ -1,27 +1,29 @@
 # Open-E JovianDSS Proxmox VE Plugin Best Practices
 
-The following recommendations describe **supported and safe usage patterns** when operating Proxmox together with JovianDSS through the JovianDSS Proxmox Plugin.
-They are intended to help prevent accidental data loss, service disruption, or inconsistent system state caused by bypassing Proxmox resource management.
+The following best practices describe supported and safe usage patterns when operating **Proxmox VE** together with **Open-E JovianDSS** via the **Open-E JovianDSS Proxmox VE Plugin**.
+They help prevent accidental data loss, service disruption, or inconsistent system state caused by bypassing the **Proxmox VE** resource manager. 
 
 
-Collection of recommendations regarding usage of Proxmox in pair with JovianDSS through JovianDSS-Proxmox-Plugin
+## iSCSI Volumes — Important Notes
 
-This recommendations aims to prevent user from inflicting self harm due to missmanagement.
+Do Not Delete Proxmox VE-Managed Volumes via the Open-E JovianDSS UI.
 
+Volumes created and managed by **Proxmox VE** must not be deleted directly from the **Open-E JovianDSS** Web UI.
 
+**Proxmox VE** maintains its own internal state and metadata for managed volumes,
 
-## Do not delete Proxmox-managed volumes via the JovianDSS UI
+and removing them outside of **Proxmox VE* can lead to orphaned resources, broken VM/CT configurations,
 
-Volumes created and managed by Proxmox **must not be deleted directly from the JovianDSS Web UI**.
-Proxmox maintains its own internal state and metadata for managed volumes, and deleting them outside of Proxmox can lead to orphaned resources, broken VM configurations, or failed storage operations.
+failed storage operations, and data loss.
 
-All Proxmox-managed volumes should be removed using Proxmox tools such as the Web UI or CLI.
+All **Proxmox VE**-managed volumes should be removed using **Proxmox VE** tools such as the **Web UI** or **CLI**.
 
-For example, to delete the Proxmox-managed volume `vm-100-disk-4` located on storage `jdss-Pool-0`, use the Proxmox CLI:
-
+For example, to delete a **Proxmox VE**-managed volume:
 ```bash
 pvesm free jdss-Pool-0:vm-100-disk-4
 ```
+
+
 #### Important notice regarding iSCSI volumes
 
 **IMPORTANT**: Never delete volumes that are attached to an iSCSI target created or managed by the Proxmox plugin.
