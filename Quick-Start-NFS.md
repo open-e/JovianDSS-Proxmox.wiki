@@ -150,8 +150,6 @@ joviandss-nfs: jdss-nfs-01
         export /Pools/Pool-1/datastore-pve-01
         path /mnt/pve/jdss-nfs-01
         user_name admin
-        control_addresses 192.168.31.152
-        data_addresses 192.168.31.152
         ssl_cert_verify 0
         content images,rootdir
         shared 1
@@ -208,8 +206,6 @@ joviandss-nfs: jdss-nfs-01
         export /Pools/Pool-1/datastore-pve-01
         path /mnt/pve/jdss-nfs-01
         user_name admin
-        control_addresses 192.168.31.152
-        data_addresses 192.168.31.152
         ssl_cert_verify 0
         content images,rootdir
         shared 1
