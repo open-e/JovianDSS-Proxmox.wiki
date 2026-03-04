@@ -55,7 +55,7 @@ git clone https://github.com/open-e/JovianDSS-Proxmox.git
 cd JovianDSS-Proxmox
 git checkout nfs-plugin
 make deb
-./dev/install-local.pl ./open-e-joviandss-proxmox-plugin-latest.deb --all-nodes
+./dev/install-local.pl ./open-e-joviandss-proxmox-plugin-latest.deb --all-nodes  --add-default-multipath-config
 ```
 
 Restart the pvedaemon service on **every Proxmox node** to load the newly installed plugin:
@@ -96,8 +96,6 @@ pvesm add joviandss-nfs <storage_pool_name> \
   --path <directory_path> \
   --user_name <rest_api_username> \
   --user_password <rest_api_password> \
-  --control_addresses <rest_api_vips> \
-  --data_addresses <rest_api_vips> \
   --ssl_cert_verify 0 \
   --content images,rootdir \
   --shared 1
@@ -135,8 +133,6 @@ pvesm add joviandss-nfs jdss-nfs-01 \
   --path /mnt/pve/jdss-nfs-01 \
   --user_name admin \
   --user_password admin \
-  --control_addresses 192.168.31.152 \
-  --data_addresses 192.168.31.152 \
   --ssl_cert_verify 0 \
   --content images,rootdir \
   --shared 1
