@@ -63,6 +63,8 @@ Restart the pvedaemon service to load the newly installed plugin:
 
 ```bash
 systemctl restart pvedaemon
+systemctl restart pve-ha-lrm.service
+systemctl restart pve-ha-crm.service
 ```
 
 To check the current version of the installed plugin, run the following script:
