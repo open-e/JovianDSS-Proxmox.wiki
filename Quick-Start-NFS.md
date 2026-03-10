@@ -101,6 +101,13 @@ pvesm add joviandss-nfs <storage_pool_name> \
   --shared 1
 ```
 
+User password is stored in `password file` located in `/etc/pve/priv/storage/joviandss-nfs/<storage_pool_name>.pw`
+
+In format:
+```
+user_password <rest_api_password>
+```
+
 #### Understanding the parameters
 
 Below are explanations for each parameter used in the command above:
@@ -153,6 +160,11 @@ joviandss-nfs: jdss-nfs-01
         ssl_cert_verify 0
         content images,rootdir
         shared 1
+```
+User password should appear in `/etc/pve/priv/storage/joviandss-nfs/jdss-nfs-01.pw`
+
+```
+user_password admin
 ```
 
 **Note:** The `user_password` line will not appear in `storage.cfg` as passwords are now stored securely in separate files for enhanced security.
