@@ -231,9 +231,9 @@ The JovianDSS NFS plugin supports ZFS-backed VM snapshots and rollback through t
 
 When you take a Proxmox VM snapshot, the plugin creates a ZFS snapshot of the NAS volume on JovianDSS and temporarily clones it as a read-only NFS share so Proxmox can access disk images at the snapshot point.
 
-When you roll back to a snapshot, the plugin uses the JovianDSS REST API to atomically restore the volume to the chosen snapshot state, removing any newer snapshots in the process.
+When you roll back Proxmox VM to a snapshot, the plugin uses the JovianDSS REST API to attach dataset snapshot and restore specific Proxmox VM disk by using `dd` from snapshot.
 
-> **Note:** Snapshot operations require valid REST API credentials (`user_name` / `user_password`) and working `control_addresses` connectivity from all Proxmox nodes.
+> **Note:** Snapshot operations require valid REST API credentials (`user_name` / `user_password`) and connectivity from all Proxmox nodes.
 
 ## Further reading
 
