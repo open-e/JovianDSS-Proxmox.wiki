@@ -29,20 +29,7 @@ the Proxmox Web UI as `--restart` will restart the shell interfaces provided by 
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --restart
 ```
 
-The installation script `install.pl` can also provide recommended multipath configurations by placing the `open-e-joviandss.conf` file
-in the `/etc/multipath/conf.d/` folder.
-To do so, add `--add-default-multipath-config` as an argument to the `install.pl` script.
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --add-default-multipath-config
-```
-
-If you already have `open-e-joviandss.conf` installed but want to reinstall it,
-add the `--force-multipath-config` flag to the arguments.
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --add-default-multipath-config --force-multipath-config
-```
+The recommended multipath configuration file `open-e-joviandss.conf` is automatically installed to `/etc/multipath/conf.d/` as part of the plugin package.
 
 ## Removal
 
@@ -120,7 +107,12 @@ Use the `--reinstall` apt flag during package installation. This forces reinstal
 Allow installing older package versions. By default, apt prevents downgrading packages as it can cause compatibility issues. Use this flag when you need to roll back to a previous version.
 
 
-**Warning**: Downgrading packages can cause configuration incompatibilities or data issues.
+Example:
+```bash
+./install.pl --version v0.9.9 --allow-downgrades --all-nodes
+```
+
+**Warning**: Downgrading packages can cause configuration incompatibilities or data issues. Ensure you have backups before downgrading.
 
 ### assume-yes
 
@@ -131,18 +123,16 @@ Automatically answer "yes" to all prompts. This enables non-interactive mode, us
 
 Without this flag, the installer prompts for confirmation before installing or removing packages on cluster nodes. With `--assume-yes`, the installer proceeds automatically without user interaction.
 
-### assume-max-workers-one-yes
-
-**Default**: `False`
-
-
-Automatically set the Proxmox cluster option `Maximal Workers/bulk-action` to `1` without prompting.
-This is recommended to prevent concurrent worker locking issues observed with the plugin.
-
 Example:
 ```bash
-./install.pl --all-nodes --assume-max-workers-one-yes
+./install.pl --all-nodes --assume-yes
 ```
+
+**Use cases**:
+- Automated deployments
+- CI/CD integration
+- Scripted cluster management
+- Remote execution where interactive prompts are not possible
 
 ### verbose
 
@@ -175,32 +165,7 @@ Node discovery methods (in order of preference):
 
 Remove the plugin instead of installing it. Can be combined with `--all-nodes` to remove from all cluster nodes.
 
-### add-default-multipath-config
-
-**Default**: `False`
-
-Install the default multipath configuration file during installation. This copies the template from `/etc/joviandss/multipath-open-e-joviandss.conf.example` to `/etc/multipath/conf.d/open-e-joviandss.conf`.
-
-The installer checks for existing SCST vendor device configurations and warns if conflicts are detected.
-
-### force-multipath-config
-
-**Default**: `False`
-
-Overwrite existing multipath configuration files when used with `--add-default-multipath-config`. By default, the installer skips multipath configuration if the target file already exists.
-
 ## Notes
-
-### Multipath Configuration
-
-When using `--add-default-multipath-config`, the installer:
-
-- Copies template from `/etc/joviandss/multipath-open-e-joviandss.conf.example`
-- Installs to `/etc/multipath/conf.d/open-e-joviandss.conf`
-- Checks for conflicting SCST vendor configurations
-- Reconfigures multipathd service
-
-**Warning**: The installer warns if existing SCST vendor devices are detected in multipath configuration, as the default config may affect their operation.
 
 ### Verification
 

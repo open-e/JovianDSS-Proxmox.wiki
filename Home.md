@@ -50,3 +50,5 @@ For a full list of topics, visit the [JovianDSS Proxmox Wiki](https://github.com
 ## Support & Contribution
 
 Report issues and feature requests via the repository Issues.
+
+Contributions are welcome! Please fork the repository, submit a pull request.
