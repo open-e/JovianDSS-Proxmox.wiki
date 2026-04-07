@@ -231,6 +231,15 @@ joviandss-nfs: jdss-nfs-01
         log_file /var/log/joviandss/joviandss-nfs01.log
 ```
 
+If all log files are located in `/var/log/joviandss`, the user can create an archive of these logs and send it to the development team.
+
+The following command will create an archive named `jdss-logs.tar.gz` containing the log files in the current working directory:
+
+```bash
+tar -cvzf ./jdss-logs.tar.gz /var/log/joviandss
+```
+
+
 ## Snapshots and rollback
 
 The JovianDSS NFS plugin supports ZFS-backed VM snapshots and rollback through the Proxmox VE snapshot interface — no additional configuration is required beyond what is described above.
