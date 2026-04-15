@@ -72,6 +72,29 @@ Specifies the types of content stored on this backed. `joviandss` plugin support
 
 To store other content types on JovianDSS, please use the [NFS plugin](https://www.open-e.com/site_media/download/documents/howtoresource/Open-E_Jovian_DSS_with_NFS_for_Proxmox_VE_Best_Practices_Guide_1.00.pdf)
 
+### create-base-path
+
+**Default**: None
+
+**Type**: *bool*
+
+**Required**: `False`
+
+Creates [path](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#path) directory if it does not exists.
+
+
+### path
+
+**Default**: None
+
+**Type**: *string*
+
+**Required**: `False`
+
+The folder associated with the JovianDSS Proxmox plugin—intended to host disks and resources presented to the Proxmox VE system—remains unused.
+
+Instead, the plugin attaches iSCSI block devices and creates multipath devices as needed; once a block device appears under `/dev/...` on the Proxmox node, the plugin registers it with the Proxmox VE storage subsystem.
+
 ### pool_name
 
 **Default**: Pool-0
@@ -125,27 +148,7 @@ For instance:  `iqn.2025-06.proxmox.pool-2:vm-102-0`.
 
 
 
-### path
 
-**Default**: None
-
-**Type**: *string*
-
-**Required**: `False`
-
-The folder associated with the JovianDSS Proxmox plugin—intended to host disks and resources presented to the Proxmox VE system—remains unused.
-
-Instead, the plugin attaches iSCSI block devices and creates multipath devices as needed; once a block device appears under `/dev/...` on the Proxmox node, the plugin registers it with the Proxmox VE storage subsystem.
-
-### create-base-path
-
-**Default**: None
-
-**Type**: *bool*
-
-**Required**: `False`
-
-Creates [path](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#path) directory if it does not exists.
 
 
 ### shared
