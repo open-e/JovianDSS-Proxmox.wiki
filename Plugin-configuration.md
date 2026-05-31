@@ -520,7 +520,7 @@ Key behaviors:
 
     Thin provisioning defers space allocation until I/O, pulling from the JovianDSS pool up to the volume’s declared size.
 
-    Detailed debug output goes log file at `/var/log/joviandss/jdss-Pool-0.log`, with up to five 16 MiB rotations.
+    Detailed debug output goes log file at `/var/log/joviandss/jdss-Pool-0.log`, with up to six 16 MiB rotations.
 
     Self-signed certificates are accepted to simplify initial testing/setup.
 
