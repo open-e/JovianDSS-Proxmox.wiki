@@ -122,7 +122,7 @@ Minimum length is 12 characters; maximum is 16 characters (iSCSI RFC 3720 limit)
 
 ### cluster_prefix
 
-> **Experimental** — behaviour may change in future releases. See [Cluster-Prefix.md](Cluster-Prefix.md) for full setup instructions.
+> **Experimental** — behaviour may change in future releases. See [Cluster-Prefix](https://github.com/open-e/JovianDSS-Proxmox/wiki/Cluster-Prefix) for full setup instructions.
 
 **Default**: None
 
