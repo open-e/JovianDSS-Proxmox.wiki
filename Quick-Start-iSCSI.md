@@ -72,7 +72,7 @@ systemctl restart pve-ha-crm.service
 
 Alternatively, user can call installation script *over SSH* with [`--restart`](https://github.com/open-e/JovianDSS-Proxmox/wiki/Installation-script#restart) flag to tell `install` script to restart some Proxmox VE services.
 
-```
+```bash
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --restart
 ```
 
