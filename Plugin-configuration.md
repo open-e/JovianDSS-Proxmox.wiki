@@ -266,16 +266,6 @@ When set to 1, the storage entry remains in the cluster configuration but is eff
 - Editing out (commenting) the 'storage pool' section risks having your configuration removed by the GUI or the API. Using disable preserves the entry and its metadata safely.
 
 
-### idemp_write_timeout
-
-**Default**: `270`
-
-**Type**: *int*
-
-**Required**: `False`
-
-Timeout in seconds for a single attempt of an idempotent write operation: volume create, clone, rename, resize, snapshot create/delete, and iSCSI target operations. Each operation is retried once on timeout (2 attempts × 270 s = 540 s maximum). Sized so that a full `clone_image` (one metadata read plus one write) fits within Proxmox's 600 s `cfs_lock` horizon. Increase if REST write operations consistently time out under heavy load.
-
 ### log_file
 
 **Default**: `/var/log/joviandss/joviandss.log`
@@ -304,29 +294,6 @@ Targets are named using the format `<target_prefix>:vm-<vmID>-<index>`:
 
 When a VM or container requires more volumes than `luns_per_target` allows, additional targets are created with the same <vmID> and an incremented <index>.
 
-### max_parallel_volume_ops
-
-**Default**: `1`
-
-**Type**: *int*
-
-**Required**: `False`
-
-Maximum number of storage operations that a single PVE node may execute concurrently against this storage instance. Operations that arrive while all slots are occupied are queued and dispatched in order. Set to `0` to disable the limit entirely.
-
-The default of `1` serialises all storage operations per node, which is the safe baseline. Increase this value only after validating that your JovianDSS server and iSCSI fabric can sustain the resulting parallel load without iSCSI timeouts or multipathd contention.
-
-The concurrency budget is shared across all storage instances on the same PVE node that point to the same physical JovianDSS server (identified by its hardware serial number), so two pools on the same JDSS unit each set to `max_parallel_volume_ops 2` allow at most 2 total concurrent operations against that server, not 4.
-
-### max_parallel_volume_ops_wait
-
-**Default**: `7200`
-
-**Type**: *int*
-
-**Required**: `False`
-
-How long in seconds a queued operation will wait for a slot before failing with a semaphore timeout. The wait happens before any `cfs_lock` is acquired, so it is not bounded by Proxmox's 600 s `cfs_lock` horizon. The default covers large batch operations such as cloning or migrating 200+ VMs at `max_parallel_volume_ops 1` (~60 s per operation). Reduce this value if you prefer faster fail-fast behaviour during overload.
 
 ### multipath
 
@@ -345,17 +312,6 @@ Changes to multipath or additions to [data_addresses](#data_addresses) take effe
 
 The plugin interacts with multipath devices but does not configure the host’s multipath services.
 Ensure the `multipathd` service is enabled on every node in a cluster and its configuration [complies with the JovianDSS Proxmox plugin requirements](https://github.com/open-e/JovianDSS-Proxmox/wiki/Multipathing).
-
-
-### nonidemp_write_timeout
-
-**Default**: `540`
-
-**Type**: *int*
-
-**Required**: `False`
-
-Timeout in seconds for non-idempotent write operations. Currently only snapshot rollback uses this class. The operation is attempted exactly once and is **never retried** — a partial rollback followed by a retry would leave VM disks in an inconsistent state. Increase this value if rollback consistently times out on pools with large or heavily-snapshotted volumes; do not rely on retries to compensate.
 
 ### path
 
@@ -385,25 +341,6 @@ This property is foundational: all resources managed by the plugin (volumes, sna
 
 Never create multiple storage `pool` records with the same `pool_name`, as doing so may cause race conditions and unpredictable behavior.
 
-### read_list_timeout
-
-**Default**: `120`
-
-**Type**: *int*
-
-**Required**: `False`
-
-Timeout in seconds for enumeration reads: volumes list, snapshots list, and iSCSI hosts queries. Each enumeration is retried up to 3 times on timeout. Increase this value if volume or snapshot listings are large and consistently time out under concurrent load.
-
-### read_meta_timeout
-
-**Default**: `15`
-
-**Type**: *int*
-
-**Required**: `False`
-
-Timeout in seconds for single-attribute reads: pool status, volume size, and SCSI ID lookups. Each read is retried up to 3 times on timeout. This value rarely needs adjustment; increase it only if the JovianDSS REST API is unusually slow to respond to individual attribute queries.
 
 ### shared
 
