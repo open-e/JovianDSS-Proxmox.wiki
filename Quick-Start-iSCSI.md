@@ -51,6 +51,8 @@ Possible source of issues: routing problems. If you encounter connectivity issue
 
 ### Installation
 
+The iSCSI plugin is distributed in the same package as the NFS plugin. If the NFS plugin is already installed, no additional installation steps are required, and you can proceed directly to the [Configuration](#Configuration) section.
+
 Install latest plugin on all nodes in a cluster by running following command on any Proxmox VE server:
 
 ```bash
