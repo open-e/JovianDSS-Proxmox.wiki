@@ -223,7 +223,7 @@ volumes first.
 `cluster_prefix` prevents *accidental* cross-cluster interference; it is not a
 security feature. Any cluster with the JovianDSS REST credentials and a matching
 configuration could still reach the data. For network-level protection of the
-iSCSI traffic, use [CHAP authentication](CHAP-Authentication.md).
+iSCSI traffic, use [CHAP authentication](CHAP-Authentication).
 
 ### One prefix per cluster
 
@@ -259,5 +259,5 @@ prefix*).
 
 ## See also
 
-- [CHAP Authentication](/CHAP-Authentication.md) — securing the iSCSI transport
-- [Plugin configuration](/Plugin-configuration.md) — full property reference
+- [CHAP Authentication](CHAP-Authentication) — securing the iSCSI transport
+- [Plugin configuration](Plugin-configuration) — full property reference
