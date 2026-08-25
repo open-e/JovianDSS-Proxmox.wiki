@@ -1,9 +1,5 @@
 # Cluster Prefix — Sharing One JovianDSS Pool Across Multiple Clusters
 
-> **Experimental feature.** `cluster_prefix` is new and considered experimental.
-> Try it on non-production storage first, and read the
-> [Important notes and caveats](#important-notes-and-caveats) before relying on it.
-
 `cluster_prefix` lets several independent Proxmox VE clusters use the **same
 JovianDSS pool** at the same time without seeing or interfering with each
 other's virtual disks.
@@ -263,5 +259,5 @@ prefix*).
 
 ## See also
 
-- [CHAP Authentication](CHAP-Authentication.md) — securing the iSCSI transport
-- [Plugin configuration](Plugin-configuration.md) — full property reference
+- [CHAP Authentication](/CHAP-Authentication.md) — securing the iSCSI transport
+- [Plugin configuration](/Plugin-configuration.md) — full property reference
