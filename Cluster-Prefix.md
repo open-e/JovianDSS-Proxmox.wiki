@@ -36,7 +36,7 @@ cluster's data in its own lane.
 
 ---
 
-## ⚠️ Important: each cluster also needs its own `target_prefix`
+## Important: each cluster also needs its own `target_prefix`
 
 `cluster_prefix` isolates **volume names**. It does **not**, on its own, isolate
 the **iSCSI targets** used to attach those volumes.
@@ -248,7 +248,7 @@ Newly created disks will appear normally.
 **Intermittent iSCSI attach failures / a VM disk attaches on the wrong cluster**
 
 The two clusters are sharing the same `target_prefix`. Give each cluster a unique
-`target_prefix` (see [the warning above](#️-important-each-cluster-also-needs-its-own-target_prefix)).
+`target_prefix` (see [the warning above](#important-each-cluster-also-needs-its-own-target_prefix)).
 Because `target_prefix` is editable, you can correct it with `pvesm set`, but
 existing targets created under the old prefix should be torn down first by
 stopping the affected VMs.
@@ -265,5 +265,3 @@ prefix*).
 
 - [CHAP Authentication](CHAP-Authentication.md) — securing the iSCSI transport
 - [Plugin configuration](Plugin-configuration.md) — full property reference
-- `docs/design/cluster-prefix-design.md` — internal design and implementation
-  details (for developers)
