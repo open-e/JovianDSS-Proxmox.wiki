@@ -1,29 +1,9 @@
 # Configuring the NFS plugin
 
-## Brief Proxmox VE Storage configuration intro
-
-Proxmox VE's storage subsystem is built around a plugin architecture, and all
-cluster-wide storage plugin definitions live in a single file:
-`/etc/pve/storage.cfg`. Each storage `type` represents a plugin that implements
-a common interface so that the rest of the system can call it uniformly.
-
-```
-<type>: <STORAGE_ID>
-        <property> <value>
-        <property> <value>
-        <property>
-        ...
-```
-
-`type` specifies the storage plugin. For the JovianDSS **NFS** plugin, set the
-type to `joviandss-nfs`. (The block-storage variant is `joviandss` — see
-[Plugin-configuration](Plugin-configuration.md).)
-
-`STORAGE_ID` names the storage as it appears in the Proxmox VE UI and CLI.
-
-`property` and `value` are key-value pairs. A property change becomes effective
-immediately after `storage.cfg` is written; the very next request to the
-Proxmox VE API takes the new configuration into account.
+Storage definitions live in `/etc/pve/storage.cfg` and work exactly as
+described in [Plugin-configuration](Plugin-configuration). For the JovianDSS
+**NFS** plugin, set the storage `type` to `joviandss-nfs` (the block-storage
+variant is `joviandss`).
 
 [More about Proxmox VE storage configuration can be found here](https://pve.proxmox.com/wiki/Storage)
 
@@ -41,7 +21,7 @@ channel, credentials and TLS settings. Where they differ:
 - **The pool and dataset come from [export](#export)**, not from a `pool_name`
   property — there is no `pool_name` for this plugin.
 - **More content types.** In addition to `images` and `rootdir`, the NFS plugin
-  supports `vztmpl`, `iso`, `backup` and `snippets`.
+  supports `vztmpl`, `iso`, `backup`, `snippets` and `import`.
 - **`raw` is the only supported disk format** (as with the iSCSI plugin).
 
 ## Plugin properties
@@ -71,7 +51,7 @@ Three properties describe where the appliance is, and one derives the pool:
 | Property | Purpose | Resolution when unset |
 |---|---|---|
 | [server](#server) | address the NFS share is mounted from (the data path) | — (effectively required) |
-| [data_addresses](#data_addresses) | dedicated NFS data address(es) | the mount uses `server` first, so this is used only when `server` is absent |
+| [data_addresses](#data_addresses) | optional extra tier in the REST fallback chain | — (never used for the NFS mount: `server` is required and is always the mount source) |
 | [control_addresses](#control_addresses) | address(es) for REST control calls (snapshots, identity) | falls back to `data_addresses`, then to `server` |
 | [export](#export) | the JovianDSS NAS share path; **also** determines the pool and dataset | — (required) |
 
@@ -95,7 +75,7 @@ The practical consequences:
 
 **Required**: `True`
 
-**Supported values**: `images` `rootdir` `vztmpl` `iso` `backup` `snippets`
+**Supported values**: `images` `rootdir` `vztmpl` `iso` `backup` `snippets` `import`
 
 The content types stored on this share:
 
@@ -105,6 +85,7 @@ The content types stored on this share:
 - `iso` — ISO images
 - `backup` — vzdump backup archives
 - `snippets` — hook scripts / cloud-init snippets
+- `import` — imported VM data (disk images used by the Proxmox VE import wizard)
 
 Each type is stored under its own sub-directory of the mounted share (for
 example `images/`, `template/iso/`, `dump/`), following standard Proxmox VE
@@ -124,9 +105,9 @@ A comma-separated list of IP addresses used to send REST requests to JovianDSS �
 snapshot create/delete/rollback and storage-identity checks. The plugin cycles
 through these addresses and retries before giving up on a command.
 
-When omitted, REST calls reuse [data_addresses](#data_addresses), and if that is
-also unset, [server](#server). Set this explicitly to keep REST control traffic
-on a separate network from the NFS data mount.
+Set this explicitly to keep REST control traffic on a separate network from the
+NFS data mount; when omitted, it resolves as described in
+[The address model](#the-address-model).
 
 **IMPORTANT!** For a
 [JovianDSS High Availability cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/)
@@ -164,13 +145,10 @@ storage is added or activated.
 
 **Required**: `False`
 
-A comma-separated list of addresses for the NFS data path. Because
-[server](#server) is consulted first when choosing the mount source, this
-property only affects the NFS mount when `server` is not set. It also serves as
-the fallback source for [control_addresses](#control_addresses).
-
-In most NFS deployments, set [server](#server) to the data address directly and
-leave this unset.
+A comma-separated list of appliance addresses. For this storage type it does
+not affect the NFS mount — its only role is as an optional middle tier in the
+REST fallback chain (see [The address model](#the-address-model)). In most NFS
+deployments, leave this unset.
 
 ### debug
 
@@ -192,10 +170,8 @@ Enables verbose logging of plugin operations to the configured
 **Required**: `False`
 
 When set to `1`, the storage entry stays in the cluster configuration but is
-taken offline: Proxmox VE skips mounting or activating it on any node, and
-backups, migrations, clones and snapshot jobs ignore it. Use this for planned
-maintenance instead of deleting or commenting out the record, which risks the
-GUI or API rewriting your configuration.
+taken offline: nothing is mounted or activated, and all storage jobs ignore it.
+Use this for planned maintenance instead of deleting the record.
 
 ### export
 
@@ -205,15 +181,22 @@ GUI or API rewriting your configuration.
 
 **Required**: `True` (`fixed` — cannot be changed after creation)
 
-The JovianDSS NAS share path, in the form `/Pools/<pool>/<export-path>` — for
-example `/Pools/Pool-0/data` or `/Pools/Pool-0/data/production`. This single property determines three things:
+The JovianDSS NAS share path, in the form `/Pools/<pool>/<dataset>` — for
+example `/Pools/Pool-0/data`. This single property determines three things:
 
 - the NFS share that is mounted at [path](#path);
 - the JovianDSS **pool** (`<pool>`), used for every REST call; and
-- the **JovianDSS share export path** (`<export-path>`), consisting of `dataset` name and `share path` for the given dataset.
+- the **dataset** (`<dataset>`), whose ZFS snapshots back all volume snapshots
+  on this storage.
+
+Everything after `/Pools/<pool>/` is used verbatim as the dataset name in REST
+snapshot operations. The share must therefore be exported at the dataset path
+itself: a share exported at a deeper path (for example
+`/Pools/Pool-0/data/production`) mounts correctly, but snapshot creation,
+listing and rollback fail, because no dataset named `data/production` exists.
 
 The dataset must already exist on the appliance and be exported over NFS. A
-malformed value (not matching `/Pools/<pool>/<export-path>`) is rejected.
+malformed value (not matching `/Pools/<pool>/<dataset>`) is rejected.
 
 Because the dataset is shared by every guest on this storage, snapshots and
 rollbacks operate per-file on top of a dataset snapshot; the plugin isolates
@@ -270,10 +253,9 @@ container disk files live under it once the share is mounted. It defaults to
 
 **Required**: `True` (`fixed` — cannot be changed after creation)
 
-The address the NFS share is mounted from — the data path. This is the primary
-address the plugin uses: the share `<server>:<export>` is mounted at
-[path](#path), and when neither [control_addresses](#control_addresses) nor
-[data_addresses](#data_addresses) is set, REST control calls use it as well.
+The address the NFS share is mounted from: the share `<server>:<export>` is
+mounted at [path](#path). It is also the last resort of the REST fallback
+chain (see [The address model](#the-address-model)).
 
 Set this to the address that should carry NFS data traffic. In a High
 Availability deployment it **must** be a VIP so the mount survives a pool
@@ -287,11 +269,9 @@ failover.
 
 **Required**: `False`
 
-A Proxmox VE storage-system flag (not specific to this plugin) indicating that
-volumes created on one node are reachable from other nodes — which they always
-are here, since the data lives on JovianDSS and the same share is mounted
-cluster-wide. Set `shared 1` so Proxmox VE permits live migration of guests on
-this storage.
+A Proxmox VE storage-system flag indicating that volumes are reachable from all
+nodes — always true here, since the data lives on JovianDSS. Set `shared 1` so
+Proxmox VE permits live migration of guests on this storage.
 
 ### ssl_cert_verify
 
@@ -337,13 +317,11 @@ appearing in `storage.cfg`.
 
 The JovianDSS REST API password. The NFS plugin **requires** a stored password:
 adding a storage without one fails immediately, and the password may be changed
-later but never cleared. It must be identical across all nodes of a High
-Availability cluster that share the same pool.
+later but never cleared. Like [user_name](#user_name), it must be identical
+across all HA-cluster nodes sharing the pool.
 
-**Usage**:
-- With `pvesm add`/`pvesm set`: include `--user_password <password>` and it is stored securely.
-- When manually editing `storage.cfg`: the password line is removed from the file after processing.
-- To view the stored value: read `/etc/pve/priv/storage/joviandss-nfs/<STORAGE_ID>.pw`.
+Set it with `pvesm add`/`pvesm set --user_password <password>`; the stored
+value can be read from the `.pw` file above.
 
 ## Inherited directory-storage properties
 
@@ -362,33 +340,18 @@ they do for the built-in `dir`/`nfs` types:
 See the [Proxmox VE storage documentation](https://pve.proxmox.com/wiki/Storage)
 for these.
 
+## Advanced / engineering properties
 
-## Examples
+The REST-resilience tuning properties (`jdssc_rest_connect_timeout`,
+`jdssc_rest_read_timeout`, `jdssc_rest_request_send_cycle_attempts`,
+`jdssc_rest_request_send_cycle_delay`,
+`jdssc_rest_send_retry_on_decode_error_attempts`) apply to the `joviandss-nfs`
+type as well and are documented on the
+[Plugin Configuration: Engineering Properties](Plugin-configuration-engineering)
+page. The `jdssc_general_lock_*` and `jdssc_info_lock_*` properties are internal
+locking-tuning knobs; leave them unset unless directed by Open-E support.
 
-### Minimal record
-
-The smallest working configuration — `server` alone drives both the NFS mount
-and the REST control channel:
-
-```
-joviandss-nfs: jdss-nfs-Pool-0
-        export /Pools/Pool-0/data
-        path /mnt/pve/jdss-nfs-Pool-0
-        server 192.168.28.100
-        content images,rootdir
-        user_name admin
-        ssl_cert_verify 0
-        shared 1
-        disable 0
-```
-
-- **Pool / dataset**: `Pool-0` / `data`, both derived from `export`.
-- **Mount**: `192.168.28.100:/Pools/Pool-0/data` at `/mnt/pve/jdss-nfs-Pool-0`.
-- **REST control**: reuses `192.168.28.100` (no separate `control_addresses`).
-- **Content**: VM images and container disks.
-- **Credentials**: REST user `admin`; the password is stored in the `.pw` file.
-
-### Separated data and control networks, broad content
+## Example
 
 Recommended for production: NFS data on a dedicated VIP, REST control on the
 management address, and the share used as a general-purpose datastore.
