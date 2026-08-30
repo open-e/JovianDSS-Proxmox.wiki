@@ -30,6 +30,8 @@ For more detailed information:
 
 * [Multipathing](https://github.com/open-e/JovianDSS-Proxmox/wiki/Multipathing)
 
+* [Snapshot Rollback and High Availability](https://github.com/open-e/JovianDSS-Proxmox/wiki/Snapshot-Rollback-and-High-Availability)
+
 For a full list of topics, visit the 
     [JovianDSS Proxmox Wiki](https://github.com/open-e/JovianDSS-Proxmox/wiki)
 
