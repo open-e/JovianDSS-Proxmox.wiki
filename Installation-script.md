@@ -42,25 +42,25 @@ curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/insta
 
 ## Options
 
-### pre
+- `--pre`
 
 **Default**: `stable`
 
 Install the latest pre-release instead of the latest stable release. Use this flag to test new features before they are officially released.
 
-### version
+- `--version`
 
 **Default**: None
 
 Install a specific release tag instead of the latest version. Specify the exact GitHub release tag (e.g., `v0.10.8-2`).
 
-### restart
+- `--restart`
 
 **Default**: `False`
 
 Automatically restart the affected Proxmox VE services after installation or removal (see [Installation](#installation) for the list). Must **not** be used from the Proxmox Web UI shell.
 
-### allow-downgrades
+- `--allow-downgrades`  
 
 **Default**: `False`
 
@@ -68,7 +68,7 @@ Allow installing older package versions. By default, apt prevents downgrading pa
 
 **Warning**: Downgrading packages can cause configuration incompatibilities or data issues. Ensure you have backups before downgrading.
 
-### all-nodes
+- `--all-nodes`
 
 **Default**: `False`
 
