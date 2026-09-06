@@ -42,50 +42,69 @@ curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/insta
 
 ## Options
 
- `--pre`
 
-**Default**: `stable`
-
-Install the latest pre-release instead of the latest stable release. Use this flag to test new features before they are officially released.
-
- `--version`
-
-**Default**: None
-
-Install a specific release tag instead of the latest version. Specify the exact GitHub release tag (e.g., `v0.10.8-2`).
-
- `--restart`
-
-**Default**: `False`
-
-Automatically restart the affected Proxmox VE services after installation or removal (see [Installation](#installation) for the list). Must **not** be used from the Proxmox Web UI shell.
-
- `--allow-downgrades`  
-
-**Default**: `False`
-
-Allow installing older package versions. By default, apt prevents downgrading packages as it can cause compatibility issues. Use this flag when you need to roll back to a previous version.
-
-**Warning**: Downgrading packages can cause configuration incompatibilities or data issues. Ensure you have backups before downgrading.
-
- `--all-nodes`
+### all-nodes
 
 **Default**: `False`
 
 Install or remove the plugin on all cluster nodes instead of just the local node. The script automatically discovers cluster node IPs from cluster membership information.
 
-Node discovery methods (in order of preference):
-1. `/etc/pve/.members` file
-2. `PVE::Cluster::get_members()` API
-3. `pvecm nodes` command output
+
+### assume-yes
+
+**Default**: `False`
+
+
+Automatically answer "yes" to all prompts. This enables non-interactive mode, useful for automation scripts and CI/CD pipelines.
+
+Without this flag, the installer prompts for confirmation before installing or removing packages on cluster nodes. With `--assume-yes`, the installer proceeds automatically without user interaction.
+
+Example:
+```bash
+./install.pl --all-nodes --assume-yes
+```
+
+
+### pre
+
+**Default**: `stable`
+
+Install the latest pre-release instead of the latest stable release. Use this flag to test new features before they are officially released.
+
+### version
+
+**Default**: None
+
+Install a specific release tag instead of the latest version. Specify the exact GitHub release tag (e.g., `v0.10.8-2`).
+
+### reinstall
+
+**Default**: `False`
+
+
+Use the `--reinstall` apt flag during package installation. This forces reinstallation even if the package is already installed.
+
+
+### remove
+
+**Default**: `False`
+
+Remove the plugin instead of installing it. Can be combined with `--all-nodes` to remove from all cluster nodes.
+
+
+### restart
+
+**Default**: `False`
+
+Automatically restart the affected Proxmox VE services after installation or removal (see [Installation](#installation) for the list).
+Must **not** be used from the Proxmox Web UI shell.
+
+## Notes
 
 ### Other options
 
-- `--remove` — remove the plugin instead of installing it (combine with `--all-nodes` for the whole cluster)
 - `--sudo` — use sudo for commands when not running as root
 - `--dry-run` — show what would be done without executing any commands
-- `--reinstall` — pass apt's `--reinstall` flag to force reinstallation of an already-installed package
-- `--assume-yes` — answer "yes" to all prompts (non-interactive mode for automation and CI/CD)
 - `--verbose`, `-v` — show detailed output
 - `--help`, `-h` — show usage information
 
