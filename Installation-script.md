@@ -43,14 +43,14 @@ curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/insta
 ## Options
 
 
-### all-nodes
+### `--all-nodes`
 
 **Default**: `False`
 
 Install or remove the plugin on all cluster nodes instead of just the local node. The script automatically discovers cluster node IPs from cluster membership information.
 
 
-### assume-yes
+### `--assume-yes`
 
 **Default**: `False`
 
@@ -65,13 +65,13 @@ Example:
 ```
 
 
-### pre
+### `--pre`
 
 **Default**: `stable`
 
 Install the latest pre-release instead of the latest stable release. Use this flag to test new features before they are officially released.
 
-### reinstall
+### `--reinstall`
 
 **Default**: `False`
 
@@ -79,14 +79,14 @@ Install the latest pre-release instead of the latest stable release. Use this fl
 Use the `--reinstall` apt flag during package installation. This forces reinstallation even if the package is already installed.
 
 
-### remove
+### `--remove`
 
 **Default**: `False`
 
 Remove the plugin instead of installing it. Can be combined with `--all-nodes` to remove from all cluster nodes.
 
 
-### restart
+### `--restart`
 
 **Default**: `False`
 
@@ -94,7 +94,7 @@ Automatically restart the affected Proxmox VE services after installation or rem
 Must **not** be used from the Proxmox Web UI shell.
 
 
-### version
+### `--version`
 
 **Default**: None
 
