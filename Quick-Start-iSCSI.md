@@ -51,23 +51,7 @@ Possible source of issues: routing problems. If you encounter connectivity issue
 
 The iSCSI plugin is distributed in the same package as the NFS plugin. If the NFS plugin is already installed, no additional installation steps are required, and you can proceed directly to the [Configuration](#configuration) section.
 
-Install latest plugin on all nodes in a cluster by running following command on any Proxmox VE server:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes
-```
-
-Restart Proxmox VE services to make them aware of the newly installed plugin:
-
-```bash
-systemctl restart pvedaemon
-systemctl restart pvestatd.service
-systemctl restart pveproxy.service
-systemctl restart pve-ha-lrm.service
-systemctl restart pve-ha-crm.service
-```
-
-Alternatively, user can call installation script *over SSH* with [`--restart`](https://github.com/open-e/JovianDSS-Proxmox/wiki/Installation-script#restart) flag to tell `install` script to restart some Proxmox VE services.
+Install latest plugin on all nodes in a cluster by running following command over ssh connection on any Proxmox VE server in a cluster:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --restart
