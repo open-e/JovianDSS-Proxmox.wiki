@@ -3,21 +3,7 @@ simplifies installation and removal of the plugin across Proxmox VE clusters.
 
 ## Installation
 
-By default `install.pl` will check and install the latest JovianDSS Proxmox plugin release on the
-node that is running it:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl -
-```
-
-Cluster-wide installation can be done by:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes
-```
-
-It is recommended to restart the `pvedaemon`, `pvestatd`, `pveproxy`, `pve-ha-lrm` and `pve-ha-crm` services on every Proxmox server where the plugin was installed.
-Automatic restart can be done by adding the `--restart` argument:
+It is recommended to install plugin by running:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --restart
@@ -25,6 +11,28 @@ curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/insta
 
 But it is **IMPORTANT** to remember that the `install.pl` script with `--restart` should **NOT** be called from
 the Proxmox Web UI as `--restart` will restart the shell interfaces provided by the Proxmox Web UI.
+
+By default `install.pl` will check and install the latest JovianDSS Proxmox plugin release on the
+single node that is running it:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl -
+```
+Not giving `--restart` flag means that user should restart Proxmox VE services manually:
+
+```bash
+systemctl restart pvedaemon
+systemctl restart pvestatd.service
+systemctl restart pveproxy.service
+systemctl restart pve-ha-lrm.service
+systemctl restart pve-ha-crm.service
+```
+
+Cluster-wide installation can be done by:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes
+```
 
 The recommended multipath configuration file `open-e-joviandss.conf` is automatically installed to `/etc/multipath/conf.d/` as part of the plugin package.
 
