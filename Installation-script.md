@@ -12,13 +12,13 @@ curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/insta
 But it is **IMPORTANT** to remember that the `install.pl` script with `--restart` should **NOT** be called from
 the Proxmox Web UI as `--restart` will restart the shell interfaces provided by the Proxmox Web UI.
 
-By default `install.pl` will check and install the latest JovianDSS Proxmox plugin release on the
-single node that is running it:
+User can run `install.pl` without `--restart` flag from Proxmox Web UI
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl -
 ```
-Not giving `--restart` flag means that user should restart Proxmox VE services manually:
+It will install the latest JovianDSS Proxmox plugin release on the single node.
+In this case user have to restart Proxmox VE services manually:
 
 ```bash
 systemctl restart pvedaemon
