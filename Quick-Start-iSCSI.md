@@ -59,7 +59,8 @@ curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/insta
 
 It is IMPORTANT to remember that the install.pl script with `--restart` should NOT be called from the Proxmox Web UI as `--restart` will restart the shell interfaces provided by the Proxmox Web UI.
 
-For pre-release installs, version checks, downgrade and plugin removal instructions, please refer to the [Installation script](https://github.com/open-e/JovianDSS-Proxmox/wiki/Installation-script) guide.
+For `single node` install, `pre-release` installs, version checks, downgrade and plugin removal instructions, please refer to the [plugin installation guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-updating) and [installation script](https://github.com/open-e/JovianDSS-Proxmox/wiki/Installation-script) guide.
+
 
 ## Configuration
 
