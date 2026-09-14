@@ -3,8 +3,8 @@
 ## Brief Proxmox VE Storage configuration intro
 
 Proxmox VE’s storage subsystem is built around a plugin architecture.
-And all cluster-wide storage plugin definitions live in a single file: `/etc/pve/storage.cfg`.
-Where each storage `type` represents a plugin that implements a common interface so that the rest of the system can call uniformly.
+All cluster-wide storage definitions live in a single file, `/etc/pve/storage.cfg`,
+where each storage `type` refers to a plugin that implements a common interface, so the rest of the system can use every storage uniformly.
 
 ```
 <type>: <STORAGE_ID>
@@ -27,7 +27,7 @@ The very next request to the Proxmox VE API will take the new configuration into
 ## Plugin properties
 
 `/etc/pve/storage.cfg` 
-Here is example of `storage pool` record:
+Here is an example of a `storage pool` record:
 
 ```
 joviandss: jdss-Pool-0
@@ -38,7 +38,7 @@ joviandss: jdss-Pool-0
         path /mnt/pve/jdss-Pool-0
         shared 1
         disable 0
-        target_prefix iqn.2025-06.proxmox.pool-0
+        target_prefix iqn.2025-06.proxmox.pool-0:
         user_name admin
         ssl_cert_verify 0
         control_addresses 192.168.28.100
@@ -154,7 +154,7 @@ This allows multiple independent Proxmox clusters to share the same JovianDSS po
 
 **Supported values**: `images` `rootdir`
 
-Specifies the types of content stored on this backed. `joviandss` plugin supports only two formats:
+Specifies the types of content stored on this backend. The `joviandss` plugin supports only two content types:
 
     images — VM disk images
 
@@ -168,16 +168,16 @@ To store other content types on JovianDSS (container templates, ISO images, back
 
 **Type**: *string*
 
-**Required**: `True`
+**Required**: `False`
 
 A comma-separated list of IP addresses used to send REST requests to JovianDSS, for example `control_addresses 192.168.27.102,192.168.28.102`.
 The plugin cycles through these addresses, retrying until the configured retry budget is exhausted.
 
-If no dedicated VIP is available for `control_addresses`, it is recommended to use one or more `data_addresses`.
+If `control_addresses` is not specified, the plugin falls back to using [data_addresses](#data_addresses) for REST requests.
 
 **IMPORTANT!**
 
-For [JovianDSS High Availability cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) setup user **MUST** use VIPs(Virtual IP addresses) for `control_addresses` as it allows dynamic access to the `Pool`.
+In a [JovianDSS High Availability cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) setup you **MUST** use VIPs (Virtual IP addresses) for `control_addresses`, as this allows dynamic access to the `Pool` after a failover.
 
 
 ### control_port
@@ -208,12 +208,12 @@ Creates the [path](#path) directory if it does not exist.
 
 **Type**: *string*
 
-**Required**: `False`
+**Required**: `True`
 
 A comma-separated list of Virtual IP addresses used for iSCSI data transfer.
 Entries that are not VIPs of the pool are ignored; if none of the entries match a pool VIP, VM/container startup fails.
 
-If `data_addresses` is not specified, the plugin falls back to using [control_addresses](#control_addresses).
+If [control_addresses](#control_addresses) is not specified, these addresses are also used for REST requests.
 
 VIPs must be preassigned to the specified JovianDSS `pool`; dedicated data addresses are strongly recommended.
 For more information, see the [Networking](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking#plugin-networking) guide.
@@ -326,8 +326,13 @@ It is case-sensitive and must exactly match an existing `pool` created via the J
 If the specified `pool` does not exist, the plugin fails.
 
 This property is foundational: all resources managed by the plugin (volumes, snapshots, iSCSI targets) are provisioned within the named `pool`.
+The VIPs listed in [data_addresses](#data_addresses) must be assigned to this `pool`, and the REST credentials ([user_name](#user_name)/[user_password](#user_password)) must have access to it.
+
+`pool_name` is fixed: it is set once with `pvesm add` and cannot be changed afterwards with `pvesm set`.
+Because every volume lives inside the pool, pointing an existing storage record at a different pool would leave all of its volumes orphaned. To use another pool, add a new storage record with its own `STORAGE_ID`.
 
 Never create multiple storage `pool` records with the same `pool_name`, as doing so may cause race conditions and unpredictable behavior.
+If one JovianDSS pool must be shared by several Proxmox VE clusters, see [Cluster-Prefix](Cluster-Prefix) and give each cluster its own [target_prefix](#target_prefix).
 
 
 ### shared
@@ -377,10 +382,11 @@ Check following JovianDSS guides:
 The `target_prefix` is prepended to every iSCSI target created for a volume in a given storage pool.
 Each target name follows this pattern:
 
- `<target_prefix>:vm-<vmID>-<index>`
+ `<target_prefix:>vm-<vmID>-<index>`
 
+- <target_prefix:> is the value of this property, including its trailing colon (e.g. `iqn.2025-06.proxmox.pool-2:`).
 - <vmID> is the Proxmox VM or container ID.
-- <index> is a sequential number starting at 0, is needed to handle cases when single VM/Container require volume to be active at a same time that is restricted by [luns_per_target](#luns_per_target) property.
+- <index> is a sequential number starting at 0. It is incremented when a single VM/Container needs more volumes active at the same time than the [luns_per_target](#luns_per_target) property allows on one target.
 
 Use a **lowercase** prefix: the appliance stores target names in lowercase, and a mixed-case prefix prevents volume activation.
 
@@ -393,7 +399,7 @@ volume, the next time that volume is activated:
 - A volume that still has active sessions is left on its old target, so a running
   guest is never disturbed. Stop the guest and start it again to move it.
 
-Example: with prefix `iqn.2025-06.proxmox.pool-2`, the first target for VM 102 is `iqn.2025-06.proxmox.pool-2:vm-102-0`.
+Example: with prefix `iqn.2025-06.proxmox.pool-2:`, the first target for VM 102 is `iqn.2025-06.proxmox.pool-2:vm-102-0`.
 
     Tip: Include the storage pool name in your `target_prefix` to avoid naming collisions when multiple Proxmox clusters share the same JovianDSS server with different `pools`.
 
@@ -450,8 +456,8 @@ Set it with `pvesm add`/`pvesm set --user_password <password>`; the stored value
 
 ### Single record
 
-Here is example of `storage.cfg` file with 4 `storage pool` records related to `dir` plugin, `lvmthin` plugin and `joviandss` plugin.
-Instance of `joviandss` driver holds id `jdss-Pool-0`
+Here is an example of a `storage.cfg` file with 3 `storage pool` records, belonging to the `dir` plugin, the `lvmthin` plugin and the `joviandss` plugin.
+The `joviandss` instance has the ID `jdss-Pool-0`.
 ```
 dir: local
         path /var/lib/vz

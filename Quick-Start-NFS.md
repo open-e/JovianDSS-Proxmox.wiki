@@ -24,7 +24,7 @@ For instructions on creating a pool, see:
 In this guide, we assume that `Pool-1` already exists.
 
 ### Create NFS dataset/export
-Create (or reuse) an NAS volume in JovianDSS that will be mounted by Proxmox over NFS.
+Create (or reuse) a NAS volume in JovianDSS that will be mounted by Proxmox over NFS.
 
 In this guide, we assume the NAS volume is named `datastore-pve-01`, and its export path is:
 
@@ -48,7 +48,7 @@ Possible source of issues: routing problems. If you encounter connectivity issue
 
 The NFS plugin is distributed in the same package as the iSCSI plugin. If the iSCSI plugin is already installed, no additional installation steps are required, and you can proceed directly to the [Configuration](#configuration) section.
 
-Install latest plugin on all nodes in a cluster by running following command on any Proxmox VE server:
+Install the latest plugin on all nodes in the cluster by running the following command on any Proxmox VE server:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --restart
@@ -167,9 +167,9 @@ tar -cvzf ./jdss-logs.tar.gz /var/log/joviandss
 
 The JovianDSS NFS plugin supports ZFS-backed VM snapshots and rollback through the Proxmox VE snapshot interface — no additional configuration is required beyond what is described above.
 
-When you take a Proxmox VM snapshot, the plugin creates a ZFS snapshot of the NAS volume on JovianDSS and temporarily clones it as a read-only NFS share so Proxmox can access disk images at the snapshot point.
+When you take a Proxmox VM snapshot, the plugin creates a ZFS snapshot of the JovianDSS dataset (the NAS volume named in `export`) that backs the NFS share. Nothing is cloned or mounted at this point.
 
-When you roll back Proxmox VM to a snapshot, the plugin uses the JovianDSS REST API to attach snapshot and restore specific Proxmox VM disk by using `dd` from snapshot.
+When you roll a Proxmox VM back to a snapshot, the plugin uses the JovianDSS REST API to clone that dataset snapshot, exposes the clone as a temporary NFS share, mounts it, restores the VM's disk file from it with `dd`, and then unmounts and removes the temporary clone and share.
 
 > **Note:** Snapshot operations require valid REST API credentials (user_name / user_password) and connectivity from all Proxmox nodes.
 

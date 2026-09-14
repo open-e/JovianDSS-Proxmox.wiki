@@ -228,8 +228,8 @@ select the NFS protocol version or tune the mount — for example
 `vers=4,soft,timeo=100`. When `vers=4` is present the plugin also adjusts its
 reachability probe accordingly.
 
-If unset, the system's default NFS mount behaviour applies (typically NFSv3 on
-current Proxmox VE hosts).
+If unset, the mount uses the protocol version negotiated with the appliance;
+current JovianDSS releases serve NFSv3.
 
 ### path
 
