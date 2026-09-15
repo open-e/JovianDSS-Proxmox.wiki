@@ -39,12 +39,17 @@ systemctl restart pve-ha-lrm.service
 systemctl restart pve-ha-crm.service
 ```
 
+### Single node installation
+
+Install latest stable version on local node only.
+
+```
+curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl -
+```
+
 ### Additional Options
 
 ```bash
-# Install latest stable version on local node only
-curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl -
-
 # Install pre-release version on all nodes
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --pre --all-nodes
 

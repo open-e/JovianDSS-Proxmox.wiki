@@ -51,8 +51,13 @@ joviandss: jdss-Pool-0
         log_file /var/log/joviandss/joviandss.log
 ```
 
-**Note**: The `user_password` and `chap_user_password` lines do not appear in storage.cfg as passwords are stored securely in `/etc/pve/priv/storage/joviandss/jdss-Pool-0.pw`
+**Note**: The `user_password` and `chap_user_password` lines do not appear in storage.cfg as passwords are stored securely in `/etc/pve/priv/storage/joviandss/jdss-Pool-0.pw`, it is recommended to use [`pvesm set`](https://pve.proxmox.com/pve-docs/pvesm.1.html) command to `add` or `change` properties. 
 
+Here is an example of a `pw` file content:
+```
+chap_user_password 123456qweASD
+user_password admin
+```
 
 ### block_size
 
@@ -125,7 +130,7 @@ the credential reaches JovianDSS.
 
 **Usage**:
 - When using `pvesm add` or `pvesm set`: include `--chap_user_password <password>` and it will be stored securely.
-- To rotate the password: run `pvesm set <storeid> --chap_user_password <new-password>`. Active iSCSI sessions are unaffected; the new password takes effect on the next VM start.
+- To rotate the password: run `pvesm set <storage id> --chap_user_password <new-password>`. Active iSCSI sessions are unaffected; the new password takes effect on the next VM start.
 
 
 ### cluster_prefix
@@ -449,7 +454,7 @@ Configure it in the JovianDSS web UI under the REST API settings. For details, s
 
 The `user_password` property specifies the JovianDSS REST API password the plugin uses for authentication and command execution. Like [user_name](#user_name), it is configured in the JovianDSS REST API settings and must be identical across all HA-cluster nodes sharing the pool.
 
-Set it with `pvesm add`/`pvesm set --user_password <password>`; the stored value can be read from the `.pw` file above.
+Set it with `pvesm add`/`pvesm set <storage id> --user_password <password>`; the stored value can be read from the `.pw` file above.
 
 
 ## Examples
