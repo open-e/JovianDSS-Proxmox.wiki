@@ -125,7 +125,7 @@ the credential reaches JovianDSS.
 
 **Usage**:
 - When using `pvesm add` or `pvesm set`: include `--chap_user_password <password>` and it will be stored securely.
-- To rotate the password: run `pvesm set <storeid> --chap_user_password <new-password>`. Active iSCSI sessions are unaffected; the new password takes effect on the next VM start.
+- To rotate the password: run `pvesm set <storage id> --chap_user_password <new-password>`. Active iSCSI sessions are unaffected; the new password takes effect on the next VM start.
 
 
 ### cluster_prefix
