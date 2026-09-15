@@ -1,6 +1,6 @@
 # Installing/Uninstalling
 
-The JovianDSS Proxmox plugin can be deployed using the automated installation script (recommended), installing the Debian package manually, or by running the Makefile-based installation from source.
+The JovianDSS Proxmox plugin can be deployed by using the automated installation script (recommended), by installing the Debian package manually, or by running the Makefile-based installation from source.
 
 **Important**  
 The JovianDSS plugin **must** be installed on **every** Proxmox VE node in your cluster.
@@ -95,7 +95,7 @@ After installation, proceed to the [Configuration](#configuration) section to se
 
 ## Automated Removal
 
-Automated removal from all nodes in the cluster can be accomplished by invoking the installation script with the --remove flag:"
+Automated removal from all nodes in the cluster can be accomplished by invoking the installation script with the `--remove` flag:
 
 **Remove from all cluster nodes**
 
@@ -114,10 +114,10 @@ curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/insta
 ## Manual Installation for `deb` package
 
 ```bash
-apt install ./open-e-joviandss-proxmox-plugin-1.0.0.deb
+apt install ./open-e-joviandss-proxmox-plugin-v1.0.0-0.deb
 ```
 
-After installation  restart the Proxmox VE services to make them aware of plugin.
+After installation, restart the Proxmox VE services to make them aware of the plugin.
 
 ```bash
 systemctl restart pvedaemon

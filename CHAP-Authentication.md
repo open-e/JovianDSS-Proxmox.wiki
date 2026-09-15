@@ -89,7 +89,7 @@ stored for the target, the plugin reconciles it automatically — see
 
 ## How It Works During VM Activation
 
-Each `volume_activate` call runs two phases:
+Each volume activation runs two phases:
 
 **1. Publish** — creates or verifies the iSCSI target on JovianDSS and attaches
 the LUN. When CHAP is enabled, the plugin passes the user name to
@@ -109,7 +109,7 @@ If the second attempt also fails, the plugin stops and logs:
 
 ```
 CHAP authentication failed for target <targetname> on hosts <hosts>
-after credential refresh - check CHAP configuration
+after credential refresh — check CHAP configuration
 ```
 
 ---

@@ -4,7 +4,7 @@ This guide describes how to use it with the JovianDSS Proxmox plugin. In our exa
 
 > **Important**: Proxmox VE's built-in backup functionality does not back up snapshots created with the JovianDSS plugin. Only the base volume data is included in Proxmox backups. For complete data protection including snapshots, use JovianDSS's native backup features as described in this guide.
 
-This configuration builds on the setup introduced in the Networking article.
+This configuration builds on the setup introduced in the [Networking](Networking) article.
 
 ## Environment
 
@@ -36,16 +36,16 @@ Single JovianDSS backup node with `Pool-1-backup` has three virtual IP addresses
 
 A three-node Proxmox VE cluster in which each node has three network interfaces connected to physical networks:
 
-- *vmbr0* connected to *Net1* associated with virtual bridge vmbr0 with ip 172.28.143.11/16 
-- *ens224* connected to *Net2* associated with interface ens224 with ip 172.29.143.11/16 
-- *ens256* connected to *Net3* associated with interface ens256 with ip 172.30.143.11/16
+- *vmbr0* — bridge on *Net1*, IP 172.28.143.11/16
+- *ens224* — interface on *Net2*, IP 172.29.143.11/16
+- *ens256* — interface on *Net3*, IP 172.30.143.11/16
 
 
 Proxmox storage config file `storage.cfg`:
 ```
 joviandss: jdss-Pool-2
         pool_name Pool-2
-        target_prefix iqn.2025-06.proxmox.pool-2
+        target_prefix iqn.2025-06.proxmox.pool-2:
         content rootdir,images
         control_addresses 192.168.28.102
         control_port 82
@@ -62,7 +62,7 @@ joviandss: jdss-Pool-2
 
 joviandss: jdss-Pool-1-backup
         pool_name Pool-1-backup
-        target_prefix iqn.2025-06.proxmox.pool-1-backup
+        target_prefix iqn.2025-06.proxmox.pool-1-backup:
         user_name admin
         path /mnt/pve/jdss-Pool-1-backup
         content images,rootdir
@@ -74,7 +74,8 @@ joviandss: jdss-Pool-1-backup
 ```
 
 **Note**: the REST password is set with `pvesm add` / `pvesm set --user_password <password>` and stored in `/etc/pve/priv/storage/joviandss/<storage-id>.pw` — it does not appear in `storage.cfg`.
-On one of the `node1` hosts, run VM 100, which uses the disk `vm-100-disk-0` residing on the JovianDSS `pool` `Pool-2`.
+
+On node `node1`, run VM 100, which uses the disk `vm-100-disk-0` residing on the JovianDSS `pool` `Pool-2`.
 
 ![debian-100](https://github.com/user-attachments/assets/91571772-8014-4ca4-baf0-02c8c204200a)
 
@@ -117,9 +118,7 @@ For a more detailed guide on JovianDSS backup setup and configuration, please re
 ## Recovery
 
 
-In case of major hardware failure that resulted in loss or temporal inability for JovianDSS nodes hosting `Pool-2` to operate user can recover latest state of `vm-100-disk-0` from backup stored in `backup-vm-100-disk-0` located on the `Pool-1-backup`.
-
-In the event of a major hardware failure that causes the JovianDSS nodes hosting `Pool-2` to become unavailable or lose data, you can recover the latest state of vm-100-disk-0 from the backup volume backup-vm-100-disk-0 on `Pool-1-backup`.
+In the event of a major hardware failure that causes the JovianDSS nodes hosting `Pool-2` to become unavailable or lose data, you can recover the latest state of `vm-100-disk-0` from the backup volume `backup-vm-100-disk-0` on `Pool-1-backup`.
 
 
 ### Disable affected `storage pool`
@@ -128,8 +127,8 @@ In the event of a major hardware failure that causes the JovianDSS nodes hosting
 
 
 In the event that both nodes hosting `Pool-2` become inoperable due to a major malfunction, disable the `jdss-Pool-2` storage pool to prevent further error messages.
-To do this set the disable flag for Pool-2 to 1.
-Shut down the VMs with volumes related to it.
+To do this, set [disable](Plugin-configuration-iSCSI#disable) to `1` in the `jdss-Pool-2` storage record.
+Shut down the VMs that have volumes on it.
 
 ![pool-2-failure](https://github.com/user-attachments/assets/98039e4d-f7f5-4053-893f-e9fb23bf5e12)
 
@@ -145,7 +144,7 @@ Create a clone from the desired snapshot, assigning it a name that includes the 
 
 ![backup-clone-redone](https://github.com/user-attachments/assets/752ffcb6-642c-45d3-ba70-c0ffb202a509)
 
-Config any additional parameters you deem necessary.
+Configure any additional parameters you deem necessary.
 
 ![backup-clone-2](https://github.com/user-attachments/assets/291a5f8e-56eb-47cc-abb1-0408ec0c49e2)
 
@@ -156,6 +155,8 @@ v_vm-100-disk-1
 ``` 
 
 Here, the `v_` prefix indicates that the volume is managed by the JovianDSS Proxmox plugin, and `vm-100-disk-1` is the name displayed in the Proxmox VE cluster.
+
+> **Note:** If the target storage is configured with a [cluster_prefix](Cluster-Prefix), the prefix must be part of the clone name as well, between `v_` and the Proxmox name — for example `v_pveA_vm-100-disk-1` for `cluster_prefix pveA`. A clone without the prefix is not visible to that storage.
 
 ![backup-clone-3](https://github.com/user-attachments/assets/03d7f43b-6013-4f6c-95e7-066454240309)
 
@@ -173,12 +174,12 @@ update VM 100: -sata0 jdss-Pool-1-backup:vm-100-disk-1
 ![backup-attached-re](https://github.com/user-attachments/assets/64d4e653-f779-4242-95ff-740c5ea0cf96)
 
 Once the clone is attached, you can replicate the VM to a more suitable storage target.
-For instance, you could clone it to local Proxmox VE storage or to a newly created JovianDSS pool - such as `Pool-0`.
+For instance, you could clone it to local Proxmox VE storage or to a newly created JovianDSS pool — such as `Pool-0`.
 
 ![vm-restore-101](https://github.com/user-attachments/assets/51dfc7e9-0001-4226-9081-7aba03c7d310)
 
 
-Alternatively, if you successfully restore the Pool-2 storage pool, ...
+Alternatively, if you manage to bring the `Pool-2` storage pool back into operation, you can clone the VM back onto `jdss-Pool-2`.
 
 ![vm-restore-102-pool-2](https://github.com/user-attachments/assets/75275b32-a9f5-4527-9b65-3a056c26f65e)
 
@@ -190,7 +191,7 @@ If necessary, mark the attached disk as `bootable` under `VM Options → Boot Or
 
 ## Clean up
 
-Once you’ve finished cloning the original VM from its backup-volume clone, delete the clone.
+Once the VM has been cloned to its final storage, delete the temporary clone volume.
 
 ![clean-broken-vm](https://github.com/user-attachments/assets/3d755a36-ffd1-4298-b437-04653d18a509)
 

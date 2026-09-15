@@ -10,9 +10,9 @@ All iSCSI data travels exclusively over the VIP addresses specified in `data_add
 #### Configuration
 
 1. VIP addresses (e.g. `192.168.28.102`, `192.168.29.102`, `192.168.30.102`) are allocated to the JovianDSS `Pool` — [see the JovianDSS VIPs section](#joviandss-vips).
-2. [control_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#control_addresses) — a comma-separated list of addresses used to send management requests to the JovianDSS REST API.
-3. [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses) — a comma-separated list of the pool’s VIPs used for data transfer (e.g. `192.168.29.102,192.168.30.102`). These VIPs must be reachable from every Proxmox VE node; see the [Example](#example) section.
-4. [user_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_name) and [user_password](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_password) — REST API credentials; they must be identical across all nodes of a [High Availability cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) that share the pool.
+2. [control_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#control_addresses) — a comma-separated list of addresses used to send management requests to the JovianDSS REST API.
+3. [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#data_addresses) — a comma-separated list of the pool’s VIPs used for data transfer (e.g. `192.168.29.102,192.168.30.102`). These VIPs must be reachable from every Proxmox VE node; see the [Example](#example) section.
+4. [user_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#user_name) and [user_password](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#user_password) — REST API credentials; they must be identical across all nodes of a [High Availability cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) that share the pool.
 
 ```
 ...
@@ -65,7 +65,7 @@ Navigate to `Storage->Pool->Virtual IPs->Add Virtual IP`
 
 ![vip_select_pool2](https://github.com/user-attachments/assets/94a17f3a-41d5-44b0-8c95-f7931c5846b5)
 
-Specify the VIP properties - such as its address and netmask - and select the network interface to which it is assigned.
+Specify the VIP properties — such as its address and netmask — and select the network interface to which it is assigned.
 
 ![vip_add_pool2](https://github.com/user-attachments/assets/fffb8606-5afa-45d8-9a17-090afae8e786)
 

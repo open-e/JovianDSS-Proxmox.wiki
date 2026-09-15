@@ -138,9 +138,11 @@ pool, or migrate legacy volumes first.
 ### This is not an access-control / security boundary
 
 `cluster_prefix` prevents *accidental* cross-cluster interference; it is not a
-security feature. Any cluster with the JovianDSS REST credentials and a
-matching configuration can still reach the data. For network-level protection
-of the iSCSI traffic, use [CHAP authentication](CHAP-Authentication).
+security feature. Any host with the JovianDSS REST credentials can configure a
+storage with a matching prefix and reach the data, and any host on the SAN
+that knows a target IQN can attach its LUNs. To require initiators to
+authenticate before they can attach a target, enable
+[CHAP authentication](CHAP-Authentication).
 
 ---
 

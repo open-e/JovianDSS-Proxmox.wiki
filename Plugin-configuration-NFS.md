@@ -1,7 +1,7 @@
 # Configuring the NFS plugin
 
 Storage definitions live in `/etc/pve/storage.cfg` and work exactly as
-described in [Plugin-configuration](Plugin-configuration). For the JovianDSS
+described in [Plugin configuration iSCSI](Plugin-configuration-iSCSI). For the JovianDSS
 **NFS** plugin, set the storage `type` to `joviandss-nfs` (the block-storage
 variant is `joviandss`).
 

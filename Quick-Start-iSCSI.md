@@ -10,7 +10,7 @@ This guide uses admin/admin, but choose a stronger password at setup.
 
 By default, the storage `REST API` listens on port 82, and this guide assumes you retain that setting.
 The `REST API` communicates over `SSL/TLS` only, so changing the port won’t switch to an unencrypted connection.
-If you choose to proceed with an insecure connection because the certificate is self-signed, disable certificate verification by setting the `ssl_cert_verify` property to `0` (see [ssl_cert_verify](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#ssl_cert_verify)).
+If you choose to proceed with an insecure connection because the certificate is self-signed, disable certificate verification by setting the `ssl_cert_verify` property to `0` (see [ssl_cert_verify](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#ssl_cert_verify)).
 
 
 ### Create pool
@@ -95,18 +95,18 @@ pvesm add joviandss jdss-Pool-0 \
 
 Below are explanations for each parameter used in the command above:
 - **storage_pool_name** (`jdss-Pool-0`) - Name as it appears in Proxmox VE UI and CLI (choose something concise)
-- [pool_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#pool_name) - Pool name that exists on your Open-E JovianDSS storage system (e.g., `Pool-0`)
-- [user_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_name)/[user_password](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#user_password) - Credentials configured in JovianDSS REST API settings. Both of them must be identical across all nodes in the [High Availability Cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) that share same [pool_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#pool_name) for failover to function correctly
-- [content](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#content) - Types of data to store (`images` for VM disks, `rootdir` for containers)
-- [ssl_cert_verify](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#ssl_cert_verify) - Set to `0` to accept self-signed certificates
-- [control_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#control_addresses) - A comma-separated list of VIP addresses used for communication with the JovianDSS REST API.
+- [pool_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#pool_name) - Pool name that exists on your Open-E JovianDSS storage system (e.g., `Pool-0`)
+- [user_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#user_name)/[user_password](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#user_password) - Credentials configured in JovianDSS REST API settings. Both of them must be identical across all nodes in the [High Availability Cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) that share same [pool_name](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#pool_name) for failover to function correctly
+- [content](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#content) - Types of data to store (`images` for VM disks, `rootdir` for containers)
+- [ssl_cert_verify](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#ssl_cert_verify) - Set to `0` to accept self-signed certificates
+- [control_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#control_addresses) - A comma-separated list of VIP addresses used for communication with the JovianDSS REST API.
 It is recommended to have `control_addresses` as VIPs, as this is required for the [High Availability Cluster feature](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) to function properly.
-- [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses) - Comma-separated list of VIP addresses used for communication with the JovianDSS iSCSI.
-- [path](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#path) - Directory on the Proxmox VE node associated with this storage (required by Proxmox VE; no VM or container data is stored in it)
-- [create-base-path](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#create-base-path) - Set to 1 to automatically create `path` directory
-- [shared](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#shared) - Set to `1` to allow VM migration within the Proxmox cluster
+- [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#data_addresses) - Comma-separated list of VIP addresses used for communication with the JovianDSS iSCSI.
+- [path](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#path) - Directory on the Proxmox VE node associated with this storage (required by Proxmox VE; no VM or container data is stored in it)
+- [create-base-path](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#create-base-path) - Set to 1 to automatically create `path` directory
+- [shared](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#shared) - Set to `1` to allow VM migration within the Proxmox cluster
 
-For the complete list of available options, see the [configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration).
+For the complete list of available options, see the [configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI).
 
 ### Viewing the configuration
 
@@ -129,7 +129,7 @@ The record can also be created by editing `/etc/pve/storage.cfg` manually; the p
 
 [More about ProxmoxVE storage configuration can be found here](https://pve.proxmox.com/wiki/Storage)
 
-[More about Open-E JovianDSS Proxmox plugin configuration can be found here](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration)
+[More about Open-E JovianDSS Proxmox plugin configuration can be found here](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI)
 
 ## Gathering Logs
 

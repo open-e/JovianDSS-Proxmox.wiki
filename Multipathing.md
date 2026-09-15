@@ -123,13 +123,13 @@ blacklist_exceptions {
     }
 }
 ```
-- The blacklist block with vendor ".*" excludes every device by default.
-- The blacklist_exceptions block re-allows devices whose vendor string begins with `SCST_` — the vendor identifier reported by JovianDSS iSCSI targets.
+- The `blacklist` block with `vendor ".*"` excludes every device by default.
+- The `blacklist_exceptions` block re-allows devices whose vendor string begins with `SCST_` — the vendor identifier reported by JovianDSS iSCSI targets.
 
 ## Enabling multipath for a storage pool
 
 Multipathing is enabled by setting `multipath 1` in the `storage pool` record; volumes activated from then on are presented to Proxmox VE as multipath devices.
 
-Each redundancy path corresponds to one IP in [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration#data_addresses), so make sure that list matches your intended [network topology](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking).
+Each redundancy path corresponds to one IP in [data_addresses](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI#data_addresses), so make sure that list matches your intended [network topology](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking).
 
 Changes to `multipath` or to the `data_addresses` list never affect running guests: a guest keeps the paths it was started with — single-path or multipath — until it is fully deactivated (stopped, iSCSI devices unmapped) and started again. This applies equally to enabling multipath, disabling it, and adding or removing addresses.

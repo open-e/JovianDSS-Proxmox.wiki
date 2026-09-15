@@ -107,6 +107,8 @@ Once the tag is set, stop the VM/container and perform rollback normally. The pl
 
 **Remove the tag after rollback** to prevent unintended forced rollbacks in the future.
 
+> **Note:** The tag is spelled `force-rollback` (with a hyphen). The `force_rollback` spelling used by plugin versions 0.11.4 and 0.11.5 is deprecated and no longer recognised: a guest that still carries `force_rollback` is treated as untagged, and its rollback stops with the usual "Rollback blocked" message. Re-tag such guests with `force-rollback`.
+
 ### Limitations
 
 The `force-rollback` tag only consents to deleting snapshots. It will **not** bypass:
@@ -184,5 +186,5 @@ After rollback:
 
 ## Related Documentation
 
-- [Plugin Configuration](Plugin-configuration) — Storage pool settings
+- [Plugin Configuration iSCSI](Plugin-configuration-iSCSI) — Storage pool settings
 - [Quick Start (iSCSI)](Quick-Start-iSCSI) — Initial setup guide
