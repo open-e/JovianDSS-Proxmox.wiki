@@ -449,7 +449,7 @@ Configure it in the JovianDSS web UI under the REST API settings. For details, s
 
 The `user_password` property specifies the JovianDSS REST API password the plugin uses for authentication and command execution. Like [user_name](#user_name), it is configured in the JovianDSS REST API settings and must be identical across all HA-cluster nodes sharing the pool.
 
-Set it with `pvesm add`/`pvesm set --user_password <password>`; the stored value can be read from the `.pw` file above.
+Set it with `pvesm add`/`pvesm set <storage id> --user_password <password>`; the stored value can be read from the `.pw` file above.
 
 
 ## Examples
