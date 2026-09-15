@@ -9,10 +9,11 @@ It is recommended to install plugin by running:
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --restart
 ```
 
-But it is **IMPORTANT** to remember that the `install.pl` script with `--restart` should **NOT** be called from
-the Proxmox Web UI as `--restart` will restart the shell interfaces provided by the Proxmox Web UI.
+**IMPORTANT**: Do **not** run `install.pl --restart` from the Proxmox Web UI, because `--restart` will restart the shell interfaces used by the Web UI.
 
-You can run `install.pl` without the `--restart` flag from the Proxmox Web UI:
+To use `--restart`, connect to the Proxmox host via SSH using a client such as PuTTY and run the script there.
+You can run `install.pl` without `--restart from the Proxmox Web UI.
+
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl -
