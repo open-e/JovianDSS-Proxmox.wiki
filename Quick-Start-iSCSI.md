@@ -57,7 +57,10 @@ Install the latest plugin on all nodes in the cluster by running the following c
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --restart
 ```
 
-It is IMPORTANT to remember that the install.pl script with `--restart` should NOT be called from the Proxmox Web UI as `--restart` will restart the shell interfaces provided by the Proxmox Web UI.
+**IMPORTANT**: Do **not** run `install.pl --restart` from the Proxmox Web UI, because `--restart` will restart the shell interfaces used by the Web UI.
+
+To use `--restart`, connect to the Proxmox host via SSH using a client such as PuTTY and run the script there.
+You can run `install.pl` without `--restart from the Proxmox Web UI.
 
 For [`single node` install](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-updating#single-node-installation), [`pre-release` installs](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-updating#additional-options), [version checks](https://github.com/open-e/JovianDSS-Proxmox/wiki/Installation-script#verification), downgrade and plugin removal instructions, please refer to the [plugin installation guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-updating) and [installation script](https://github.com/open-e/JovianDSS-Proxmox/wiki/Installation-script) guide.
 
