@@ -1,9 +1,9 @@
-JovianDSS Proxmox plugin can be installed with the `install.pl` script, which
+The JovianDSS Proxmox plugin can be installed with the `install.pl` script, which
 simplifies installation and removal of the plugin across Proxmox VE clusters.
 
 ## Installation
 
-It is recommended to install plugin by running:
+To install the plugin, run:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes --restart
@@ -12,14 +12,14 @@ curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/insta
 **IMPORTANT**: Do **not** run `install.pl --restart` from the Proxmox Web UI, because `--restart` will restart the shell interfaces used by the Web UI.
 
 To use `--restart`, connect to the Proxmox host via SSH using a client such as PuTTY and run the script there.
-You can run `install.pl` without `--restart from the Proxmox Web UI.
+You can run `install.pl` without `--restart` from the Proxmox Web UI.
 
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl -
 ```
 This installs the latest JovianDSS Proxmox plugin release on the local node only.
-In this case you have to restart the Proxmox VE services manually:
+In this case, you must restart the Proxmox VE services manually:
 
 ```bash
 systemctl restart pvedaemon
@@ -29,7 +29,7 @@ systemctl restart pve-ha-lrm.service
 systemctl restart pve-ha-crm.service
 ```
 
-Cluster-wide installation can be done by:
+To install the plugin on all cluster nodes, run:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --all-nodes
@@ -39,7 +39,7 @@ The recommended multipath configuration file `open-e-joviandss.conf` is automati
 
 ## Removal
 
-Removal of the JovianDSS Proxmox plugin can be done in the same manner as installation:
+To remove the JovianDSS Proxmox plugin, use the same script with the `--remove` flag:
 
 ```bash
 # this node only
@@ -92,7 +92,7 @@ Use the `--reinstall` apt flag during package installation. This forces reinstal
 
 **Default**: `False`
 
-Remove the plugin instead of installing it. Can be combined with `--all-nodes` to remove from all cluster nodes.
+Remove the plugin instead of installing it. Combine it with `--all-nodes` to remove the plugin from all cluster nodes.
 
 
 ### `--restart`
@@ -123,12 +123,12 @@ Install a specific release tag instead of the latest version. Specify the exact 
 
 ## Verification
 
-Check installed version:
+Check the installed version:
 ```bash
 dpkg-query -W -f='${Version}\n' open-e-joviandss-proxmox-plugin
 ```
 
-Verify cluster installation:
+Verify the installation on each cluster node:
 ```bash
 # Run on each node
 pvesm status
