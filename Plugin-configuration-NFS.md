@@ -42,8 +42,11 @@ joviandss-nfs: jdss-nfs-Pool-0
 ```
 
 **Note**: `user_password` does not appear in `storage.cfg` — it is stored
-securely in `/etc/pve/priv/storage/joviandss-nfs/jdss-nfs-Pool-0.pw`.
-
+securely in `/etc/pve/priv/storage/joviandss-nfs/jdss-nfs-Pool-0.pw`,
+`user_password` can be set the same way as other properties using [`pvesm set`](https://pve.proxmox.com/pve-docs/pvesm.1.html) command:
+```bash
+pvesm set jdss-nfs-Pool-0 --user_password admin
+```
 ### The address model
 
 Three properties describe where the appliance is, and one derives the pool:
