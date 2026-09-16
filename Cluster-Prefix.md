@@ -11,7 +11,7 @@ gives each cluster its own namespace inside the shared pool.
 
 ## What it does
 
-When you set `cluster_prefix pveA` on a storage, the plugin prepends `pveA_` to
+When you set `cluster_prefix pveA` on a storage instance, the plugin prepends `pveA_` to
 every volume name it creates on JovianDSS, and hides any volume that does
 **not** carry that prefix.
 
@@ -37,9 +37,9 @@ built from the VM ID only:
 ```
 
 So if two clusters share a pool, both have a VM 100, and both use the same
-`target_prefix`, they will fight over the same target IQN — attaching each
-other's LUNs, tearing down each other's targets, and producing intermittent
-attach failures.
+`target_prefix`, they will conflict over the same target IQN — attaching each
+other's LUNs, tearing down each other's targets, and causing intermittent
+attachment failures.
 
 **Therefore, when multiple clusters share one pool, you must give each cluster
 both a unique `cluster_prefix` *and* a unique `target_prefix`.**
@@ -57,13 +57,13 @@ so targets created under the old prefix are torn down.
   digits — no `_`, `-`, or dots. Valid: `pveA`, `cluster01`; invalid: `pve-a`,
   `cluster_01`, `01cluster`.
 - **Keep it short.** The prefix is added to every volume name; a short tag such
-  as `pveA` is plenty.
+  as `pveA` is sufficient.
 - **It is fixed (immutable).** `cluster_prefix` can only be set when the
   storage is **created** — it must be present in the very first `pvesm add` and
   cannot be changed afterwards; see
   [Changing or removing the prefix](#changing-or-removing-the-prefix).
 - **One prefix per cluster.** All nodes of a cluster share it automatically (it
-  lives in `storage.cfg`, which Proxmox replicates); each separate cluster
+  is stored in `storage.cfg`, which Proxmox replicates); each separate cluster
   needs its own.
 
 ---
@@ -118,7 +118,7 @@ appear as `v_pveA_...` / `v_pveB_...`, and target IQNs carry each cluster's
 
 `cluster_prefix` is **fixed**: it cannot be changed or removed on an existing
 storage. Changing it would instantly hide every volume created under the old
-prefix, leaving them orphaned on JovianDSS. If you must change it:
+prefix, leaving those volumes orphaned on JovianDSS. If you must change it:
 
 1. Migrate or back up all VMs/CTs off the storage.
 2. Remove the storage definition (`pvesm remove jdss-Pool-0`) — this does *not*
@@ -132,7 +132,7 @@ possible but is a manual, advanced operation.)
 
 If you add `cluster_prefix` to a pool that already contains volumes created
 without a prefix, those legacy volumes (`v_vm-...`) no longer match and
-disappear from the storage. Plan the prefix before putting data in a shared
+disappear from the storage. Plan the prefix before storing data in a shared
 pool, or migrate legacy volumes first.
 
 ### This is not an access-control / security boundary
@@ -149,4 +149,4 @@ authenticate before they can attach a target, enable
 ## See also
 
 - [CHAP Authentication](CHAP-Authentication) — securing the iSCSI transport
-- [Plugin configuration](Plugin-configuration) — full property reference
+- [Plugin configuration](Plugin-configuration-iSCSI) — full property reference
