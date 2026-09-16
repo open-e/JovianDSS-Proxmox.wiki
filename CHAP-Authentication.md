@@ -28,7 +28,7 @@ CHAP is configured with three properties: `chap_enabled`, `chap_user_name`, and
 `chap_user_password`. All three must be set together — if any of them is
 missing, the command fails immediately with an error.
 
-**On an existing storage:**
+**For an existing storage instance:**
 
 ```bash
 pvesm set jdss-Pool-0 \
@@ -37,7 +37,7 @@ pvesm set jdss-Pool-0 \
     --chap_user_password <chap-password>
 ```
 
-When creating a new storage, include the same three flags in the initial
+When creating a new storage instance, include the same three flags in the initial
 `pvesm add` command.
 
 > **Note:** Enabling, disabling, or
@@ -50,7 +50,7 @@ When creating a new storage, include the same three flags in the initial
 replicated to all cluster nodes automatically by Proxmox VE.
 
 `chap_user_password` is a sensitive property — it is never written to `storage.cfg`.
-Instead it is stored in the private password file on each node:
+Instead, it is stored in the private password file on each node:
 
 ```
 /etc/pve/priv/storage/joviandss/<storeid>.pw
@@ -100,7 +100,7 @@ it will challenge every initiator at login.
 **2. Stage** — logs the Proxmox node into the target via `iscsiadm`. The plugin
 writes CHAP credentials to the iscsiadm node database before calling `--login`,
 so the initiator can respond to the challenge. If login fails with an authorization
-error, the plugin performs one automatic recovery:
+error, the plugin makes one automatic recovery attempt:
 
 - Pushes current credentials from the `.pw` file to JovianDSS via `jdssc target update`.
 - Retries `--login` with fresh credentials.
