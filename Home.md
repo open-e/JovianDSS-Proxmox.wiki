@@ -13,16 +13,17 @@ Deployment is simple — a [single install script](https://github.com/open-e/Jov
 
 ## Documentation
 
-Start using the plugin by going through the
-  
-  [iSCSI plugin Quick Start guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start-iSCSI)
-  
-  [NFS plugin Quick Start guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start-NFS)
+To get started, follow the appropriate Quick Start guide:
+
+- [iSCSI plugin Quick Start guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start-iSCSI)
+
+- [NFS plugin Quick Start guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start-NFS)
 
 For more detailed information:
-* [Plugin configuration iSCSI](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI)
 
-* [Plugin configuration NFS](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-NFS)
+* [iSCSI plugin configuration](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI)
+
+* [NFS plugin configuration](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-NFS)
 
 * [Plugin Networking](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking)
 
@@ -41,8 +42,8 @@ For a full list of topics, visit the
 | Proxmox VE Content                                                   | `images`, `rootdir`                                                              | `images`, `rootdir`, `vztmpl`, `iso`, `backup`, `snippets`, `import` |
 | Storage layout                                                       | :white_check_mark: Each VM/CT virtual disk is stored on its own dedicated volume | :white_check_mark: A single ZFS dataset stores all Proxmox VE resources, including VM images, container volumes, and ISO files |
 | Snapshots                                                            | :white_check_mark: Each volume maintains its own set of snapshots                | :white_check_mark: The JovianDSS `dataset` holds snapshots for all resources associated with it |
-| Volume operations (rollback, cloning, move between guests, resizing) | :white_check_mark:                                                               | :white_check_mark: |
-| Supported format of storing VM/CT data                               | `raw`                                                                            | `raw` |
+| Volume operations (rollback, cloning, moving volumes between guests, resizing) | :white_check_mark:                                                               | :white_check_mark: |
+| Supported VM/CT disk format                               | `raw`                                                                            | `raw` |
 | Thin provisioning                                                    | :white_check_mark:                                                               | :white_check_mark: Sparse `raw` files — space is allocated as data is written; guest-discarded blocks are not reclaimed automatically |
 
 **Note**: Proxmox VE's built-in backup functionality backs up only the base volume data — it does not back up JovianDSS plugin snapshots.
@@ -54,4 +55,4 @@ For a full list of topics, visit the
 
 ## Support & Contribution
 
-Report issues and feature requests via the repository Issues.
+Report issues and submit feature requests through the repository’s issue tracker.
