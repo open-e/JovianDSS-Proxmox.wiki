@@ -55,7 +55,7 @@ joviandss: jdss-Pool-0
 
 Here is example of setting user password:
 ```bash
-pvesm set jdss-Pool-2 --user_password admin
+pvesm set jdss-Pool-0 --user_password admin
 ```
 
 It will result in `pw` file content:
