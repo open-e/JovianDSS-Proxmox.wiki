@@ -22,7 +22,7 @@ data_addresses 192.168.29.102,192.168.30.102
 ...
 ```
 
-**Note**: the REST password is set with `pvesm add` / `pvesm set --user_password <password>` and stored in `/etc/pve/priv/storage/joviandss/<storage-id>.pw` — it does not appear in `storage.cfg`.
+**Note**: The REST password is set with `pvesm add` / `pvesm set --user_password <password>` and stored in `/etc/pve/priv/storage/joviandss/<storage-id>.pw` — it does not appear in `storage.cfg`.
 
 #### Operation
 
@@ -61,7 +61,7 @@ The plugin and the virtual machines it serves continue operating over the same V
 
 ### Adding a VIP to JovianDSS `Pool`
 
-Navigate to `Storage->Pool->Virtual IPs->Add Virtual IP`
+Navigate to `Storage->Pool->Virtual IPs->Add Virtual IP`.
 
 ![vip_select_pool2](https://github.com/user-attachments/assets/94a17f3a-41d5-44b0-8c95-f7931c5846b5)
 
@@ -95,7 +95,7 @@ There are two JovianDSS storage nodes with *Failover* enabled, and `Pool-2` has 
 
 ![vips-3-pool2-2](https://github.com/user-attachments/assets/5adf1cf0-fe59-456f-ab74-0170e194069b)
 
-A three-node Proxmox VE cluster in which each node has three network interfaces connected to physical networks:
+The Proxmox VE cluster has three nodes, each with three network interfaces connected to the physical networks:
 
 - *vmbr0* — bridge on *Net1*, IP 172.28.143.11/16
 - *ens224* — interface on *Net2*, IP 172.29.143.11/16
@@ -103,7 +103,7 @@ A three-node Proxmox VE cluster in which each node has three network interfaces 
 
 Data transfers are restricted to the VIPs 192.168.29.102 and 192.168.30.102, while REST commands use only 192.168.28.102.
 
-Example excerpt from the storage pool section for jdss-Pool-2 in the storage.cfg file:
+Example excerpt from the `jdss-Pool-2` storage pool section in `storage.cfg`:
 ```
 joviandss: jdss-Pool-2
         pool_name Pool-2
@@ -119,7 +119,7 @@ Verify connectivity from every Proxmox VE node in the cluster to each JovianDSS 
 root@node1:~# ping -c 5 192.168.28.102
 ```
 
-If connectivity is good, you’ll see output similar to:
+If the connection succeeds, you’ll see output similar to this:
 ```
 PING 192.168.28.102 (192.168.28.102) 56(84) bytes of data.
 64 bytes from 192.168.28.102: icmp_seq=1 ttl=64 time=0.228 ms

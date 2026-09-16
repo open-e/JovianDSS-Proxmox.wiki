@@ -9,8 +9,8 @@ variant is `joviandss`).
 
 ## How the NFS plugin differs from the iSCSI plugin
 
-Both plugins front the same JovianDSS appliance and share the same REST control
-channel, credentials and TLS settings. Where they differ:
+Both plugins connect to the same JovianDSS appliance and share the same REST control
+channel, credentials, and TLS settings. They differ in the following ways:
 
 - **The data path is an NFS mount, not iSCSI.** The plugin mounts a JovianDSS
   NAS share at [path](#path) and stores VM/CT disks as files on it. There is no
@@ -42,8 +42,8 @@ joviandss-nfs: jdss-nfs-Pool-0
 ```
 
 **Note**: `user_password` does not appear in `storage.cfg` — it is stored
-securely in `/etc/pve/priv/storage/joviandss-nfs/jdss-nfs-Pool-0.pw`,
-`user_password` can be set the same way as other properties using [`pvesm set`](https://pve.proxmox.com/pve-docs/pvesm.1.html) command:
+securely in `/etc/pve/priv/storage/joviandss-nfs/jdss-nfs-Pool-0.pw`.
+Set `user_password` like any other property, using the [`pvesm set`](https://pve.proxmox.com/pve-docs/pvesm.1.html) command:
 ```bash
 pvesm set jdss-nfs-Pool-0 --user_password admin
 ```
@@ -204,7 +204,7 @@ malformed value (not matching `/Pools/<pool>/<dataset>`) is rejected.
 Because the dataset is shared by every guest on this storage, snapshots and
 rollbacks operate per-file on top of a dataset snapshot; the plugin isolates
 individual volumes so that rolling one guest back does not affect its
-neighbours on the same dataset.
+neighbors on the same dataset.
 
 ### log_file
 
@@ -300,7 +300,7 @@ self-signed or otherwise untrusted certificates (common during evaluation), set
 
 **Required**: `True`
 
-The JovianDSS REST API user name the plugin uses for authentication and command
+The JovianDSS REST API username the plugin uses for authentication and command
 execution (snapshots, identity checks). Configure it in the JovianDSS web UI
 under the REST API settings. It must be identical across all nodes of a
 [High Availability cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/)
@@ -319,7 +319,7 @@ stored in `/etc/pve/priv/storage/joviandss-nfs/<STORAGE_ID>.pw` instead of
 appearing in `storage.cfg`.
 
 The JovianDSS REST API password. The NFS plugin **requires** a stored password:
-adding a storage without one fails immediately, and the password may be changed
+adding a storage instance without one fails immediately, and the password may be changed
 later but never cleared. Like [user_name](#user_name), it must be identical
 across all HA-cluster nodes sharing the pool.
 
@@ -349,7 +349,7 @@ The REST-resilience tuning properties (`jdssc_rest_connect_timeout`,
 `jdssc_rest_read_timeout`, `jdssc_rest_request_send_cycle_attempts`,
 `jdssc_rest_request_send_cycle_delay`,
 `jdssc_rest_send_retry_on_decode_error_attempts`) apply to the `joviandss-nfs`
-type as well. They are internal tuning knobs; leave them unset unless directed
+type as well. They are internal tuning settings; leave them unset unless directed
 by Open-E support.
 
 ## Example

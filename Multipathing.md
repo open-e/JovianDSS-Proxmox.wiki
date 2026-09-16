@@ -2,7 +2,7 @@
 
 Multipathing provides redundancy and load balancing for block storage by exposing multiple physical I/O paths to a single logical device.
 
-The JovianDSS Proxmox plugin leverages this by aggregating multiple iSCSI sessions into a single device-mapper entry via the host’s `multipathd` (multipath daemon): it enrolls each volume’s SCSI ID (WWID) in the kernel’s multipath subsystem and returns the resulting `/dev/mapper/…` path to Proxmox VE.
+The JovianDSS Proxmox plugin uses multipathing to aggregate multiple iSCSI sessions into a single device-mapper entry via the host’s `multipathd` (multipath daemon): it enrolls each volume’s SCSI ID (WWID) in the kernel’s multipath subsystem and returns the resulting `/dev/mapper/…` path to Proxmox VE.
 
 The packages providing the daemon (`multipath-tools`, `sg3-utils`) are installed automatically as plugin dependencies, but because `multipathd` is critical to cluster stability — and to any services already relying on its configuration — enabling and configuring it remains the administrator’s responsibility.
 
@@ -63,7 +63,7 @@ Both `multipath-tools` and `sg3-utils` are installed automatically with the plug
 apt install multipath-tools sg3-utils
 ```
 
-The `multipathd` service must be enabled for autostart and running on all cluster nodes:
+The `multipathd` service must be enabled to start at boot and must be running on all cluster nodes:
 
 ```bash
 systemctl enable multipathd
@@ -124,7 +124,7 @@ blacklist_exceptions {
 }
 ```
 - The `blacklist` block with `vendor ".*"` excludes every device by default.
-- The `blacklist_exceptions` block re-allows devices whose vendor string begins with `SCST_` — the vendor identifier reported by JovianDSS iSCSI targets.
+- The `blacklist_exceptions` block allows devices whose vendor string begins with `SCST_` — the vendor identifier reported by JovianDSS iSCSI targets.
 
 ## Enabling multipath for a storage pool
 

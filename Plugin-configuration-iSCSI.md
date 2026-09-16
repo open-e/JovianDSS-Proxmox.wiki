@@ -1,6 +1,6 @@
 # Configuring
 
-## Brief Proxmox VE Storage configuration intro
+## Introduction to Proxmox VE storage configuration
 
 Proxmox VE’s storage subsystem is built around a plugin architecture.
 All cluster-wide storage definitions live in a single file, `/etc/pve/storage.cfg`,
@@ -17,12 +17,12 @@ where each storage `type` refers to a plugin that implements a common interface,
 
 `STORAGE_ID` names the storage pool as it appears in the Proxmox VE UI and CLI.
 
-`property` and `value` are key-value pairs of property and its value.
+Each `property` is paired with a `value` to define a storage setting.
 
-The property change becomes effective immediately after the storage.cfg file is written.
+Property changes take effect as soon as the `storage.cfg` file is saved.
 The very next request to the Proxmox VE API will take the new configuration into account.
 
-[More about ProxmoxVE storage configuration can be found here](https://pve.proxmox.com/wiki/Storage)
+[More about Proxmox VE storage configuration can be found here](https://pve.proxmox.com/wiki/Storage)
 
 ## Plugin properties
 
@@ -51,14 +51,14 @@ joviandss: jdss-Pool-0
         log_file /var/log/joviandss/joviandss.log
 ```
 
-**Note**: The `user_password` and `chap_user_password` lines do not appear in storage.cfg as passwords are stored securely in `/etc/pve/priv/storage/joviandss/jdss-Pool-0.pw`, it is recommended to use [`pvesm set`](https://pve.proxmox.com/pve-docs/pvesm.1.html) command to `add` or `change` properties.
+**Note**: `user_password` and `chap_user_password` do not appear in `storage.cfg` because passwords are stored securely in `/etc/pve/priv/storage/joviandss/jdss-Pool-0.pw`. Use the [`pvesm set`](https://pve.proxmox.com/pve-docs/pvesm.1.html) command to add or change properties.
 
-Here is example of setting user password:
+For example, to set the user password:
 ```bash
 pvesm set jdss-Pool-0 --user_password admin
 ```
 
-It will result in `pw` file content:
+The resulting `.pw` file contains:
 ```
 user_password admin
 ```
@@ -139,7 +139,7 @@ the credential reaches JovianDSS.
 
 ### cluster_prefix
 
-> **Experimental** — behaviour may change in future releases. See [Cluster-Prefix](https://github.com/open-e/JovianDSS-Proxmox/wiki/Cluster-Prefix) for full setup instructions.
+> **Experimental** — behavior may change in future releases. See [Cluster-Prefix](https://github.com/open-e/JovianDSS-Proxmox/wiki/Cluster-Prefix) for full setup instructions.
 
 **Default**: None
 
@@ -376,7 +376,7 @@ By default, strict verification is enabled (`ssl_cert_verify 1`), ensuring only 
 To permit self-signed or otherwise `untrusted` certificates (commonly useful during initial evaluation), set `ssl_cert_verify 0`.
 
 
-Check following JovianDSS guides:
+See the following JovianDSS guides:
 - [Setting a custom HTTPS certificate](https://www.open-e.com/support-and-services/academy/video-tutorials/video/setting-a-custom-https-certificate/)
 - [HTTPS certificate regeneration](https://kb.open-e.com/jdss-https-certificate-regeneration_3121.html)
 
@@ -393,9 +393,9 @@ Each target name follows this pattern:
 
  `<target_prefix:>vm-<vmID>-<index>`
 
-- <target_prefix:> is the value of this property, including its trailing colon (e.g. `iqn.2025-06.proxmox.pool-2:`).
-- <vmID> is the Proxmox VM or container ID.
-- <index> is a sequential number starting at 0. It is incremented when a single VM/Container needs more volumes active at the same time than the [luns_per_target](#luns_per_target) property allows on one target.
+- `<target_prefix:>` is the value of this property, including its trailing colon (e.g. `iqn.2025-06.proxmox.pool-2:`).
+- `<vmID>` is the Proxmox VM or container ID.
+- `<index>` is a sequential number starting at 0. It is incremented when a single VM or container needs more volumes active at the same time than the [luns_per_target](#luns_per_target) property allows on one target.
 
 Use a **lowercase** prefix: the appliance stores target names in lowercase, and a mixed-case prefix prevents volume activation.
 
@@ -439,12 +439,12 @@ Changing this setting does not affect existing volumes.
 
 **Required**: `True`
 
-The `user_name` property specifies the JovianDSS REST API user name the plugin uses for authentication and command execution.
+The `user_name` property specifies the JovianDSS REST API username the plugin uses for authentication and command execution.
 Configure it in the JovianDSS web UI under the REST API settings. For details, see:
 - [Quick Start: Enabling the REST API](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start-iSCSI#enable-rest-api)
 - [Advanced Metro HA Cluster Step-by-Step (2-rings)](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Advanced-Metro-High-Avability-Cluster-Step-by-Step-2rings.pdf)
 
-`user_name` must be identical across all nodes in the [High Availability Cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) that share same [pool_name](#pool_name) for `failover` to function correctly.
+`user_name` must be identical across all nodes in the [High Availability Cluster](https://www.open-e.com/products/open-e-joviandss/open-e-joviandss-advanced-metro-high-availability-cluster-feature-pack/) that share the same [pool_name](#pool_name) for `failover` to function correctly.
 
 ### user_password
 
@@ -454,7 +454,7 @@ Configure it in the JovianDSS web UI under the REST API settings. For details, s
 
 **Required**: `True`
 
-**Security Note**: `user_password` property is handled as a sensitive parameter and stored securely in `/etc/pve/priv/storage/joviandss/<storage-id>.pw` instead of appearing in the main `storage.cfg` file.
+**Security Note**: The `user_password` property is handled as a sensitive parameter and stored securely in `/etc/pve/priv/storage/joviandss/<storage-id>.pw` instead of appearing in the main `storage.cfg` file.
 
 The `user_password` property specifies the JovianDSS REST API password the plugin uses for authentication and command execution. Like [user_name](#user_name), it is configured in the JovianDSS REST API settings and must be identical across all HA-cluster nodes sharing the pool.
 
@@ -503,7 +503,7 @@ The storage plugin instance `jdss-Pool-0` is configured as follows:
 
 - **Pool**: `Pool-0` on the JovianDSS side, storing VM disk images and container root disks (`content rootdir,images`).
 - **Networking**: REST commands go to `192.168.28.100` (port 82); iSCSI data flows over the VIP `192.168.29.100`, single-path (`multipath 0`), up to 8 LUNs per target.
-- **Behaviour**: shared across the cluster for live migration, thin-provisioned volumes, self-signed certificates accepted.
+- **Behavior**: shared across the cluster for live migration, thin-provisioned volumes, self-signed certificates accepted.
 - **Diagnostics**: verbose logging (`debug 1`) to `/var/log/joviandss/jdss-Pool-0.log`.
 
 
