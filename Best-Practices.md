@@ -20,7 +20,7 @@ pvesm free jdss-Pool-0:vm-100-disk-4
 ```
 ## VMs/Containers Assigned to Proxmox VE HA
 
-Virtual machines or containers assigned to **Proxmox VE High Availability (HA)** should not be managed directly by users through operations such as rollback, migration, or direct state changes while they are under active **Proxmox VE HA** control. These actions may conflict with **Proxmox VE HA** rules, trigger automatic recovery behavior, or be blocked despite underlying storage being healthy.
+Virtual machines or containers assigned to **Proxmox VE High Availability (HA)** should not be managed directly by users through operations such as rollback, migration, or direct state changes while they are under active **Proxmox VE HA** control. These actions may conflict with **Proxmox VE HA** rules, trigger automatic recovery behavior, or be blocked even when the underlying storage is healthy.
 
 To safely perform such operations:
 
