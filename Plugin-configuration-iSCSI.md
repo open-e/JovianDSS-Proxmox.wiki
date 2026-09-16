@@ -51,11 +51,15 @@ joviandss: jdss-Pool-0
         log_file /var/log/joviandss/joviandss.log
 ```
 
-**Note**: The `user_password` and `chap_user_password` lines do not appear in storage.cfg as passwords are stored securely in `/etc/pve/priv/storage/joviandss/jdss-Pool-0.pw`, it is recommended to use [`pvesm set`](https://pve.proxmox.com/pve-docs/pvesm.1.html) command to `add` or `change` properties. 
+**Note**: The `user_password` and `chap_user_password` lines do not appear in storage.cfg as passwords are stored securely in `/etc/pve/priv/storage/joviandss/jdss-Pool-0.pw`, it is recommended to use [`pvesm set`](https://pve.proxmox.com/pve-docs/pvesm.1.html) command to `add` or `change` properties.
 
-Here is an example of a `pw` file content:
+Here is example of setting user password:
+```bash
+pvesm set jdss-Pool-2 --user_password admin
 ```
-chap_user_password 123456qweASD
+
+It will result in `pw` file content:
+```
 user_password admin
 ```
 
