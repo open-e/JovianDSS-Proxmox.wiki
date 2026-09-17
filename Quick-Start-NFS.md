@@ -42,7 +42,7 @@ Test connectivity:
 root@pve-node1:~# ping -c 5 192.168.31.152
 ```
 
-Routing problems can cause connectivity issues. If you encounter connectivity issues, check the [Network Configuration Guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking).
+Routing problems can cause connectivity issues. If you encounter connectivity issues, check the [Network Configuration Guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking-NFS).
 
 ### Installation
 
@@ -179,7 +179,7 @@ When you roll a Proxmox VM back to a snapshot, the plugin uses the JovianDSS RES
 ## Further reading
 
 - [NFS plugin configuration reference](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-NFS)
-- [Network configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking)
+- [Network configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking-NFS)
 - [Proxmox VE storage documentation](https://pve.proxmox.com/wiki/Storage)
 - [JovianDSS JumpStart Paper](https://www.open-e.com/site_media/download/documents/productguide/JDSS_JumpStart_A4_21112024.pdf)
 - [Issue tracker](https://github.com/open-e/JovianDSS-Proxmox/issues)

@@ -25,7 +25,9 @@ For more detailed information:
 
 * [NFS plugin configuration](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-NFS)
 
-* [Plugin Networking](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking)
+* [iSCSI plugin networking](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking)
+
+* [NFS plugin networking](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking-NFS)
 
 * [Multipathing](https://github.com/open-e/JovianDSS-Proxmox/wiki/Multipathing)
 

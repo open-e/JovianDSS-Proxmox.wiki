@@ -7,6 +7,8 @@ variant is `joviandss`).
 
 [More about Proxmox VE storage configuration can be found here](https://pve.proxmox.com/wiki/Storage)
 
+For network setup, address selection, and connectivity checks, see [NFS plugin networking](Networking-NFS).
+
 ## How the NFS plugin differs from the iSCSI plugin
 
 Both plugins connect to the same JovianDSS appliance and share the same REST control

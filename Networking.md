@@ -1,5 +1,7 @@
 # Plugin networking
 
+This page covers the iSCSI plugin. For NFS, see [NFS plugin networking](Networking-NFS).
+
 ## Plugin and volume data
 
 The plugin manages volumes on the JovianDSS side — allocating, deleting, snapshotting, and reverting them — and exposes those volumes to Proxmox VE over iSCSI.
