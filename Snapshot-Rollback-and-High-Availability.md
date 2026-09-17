@@ -107,11 +107,11 @@ Once the tag is set, stop the VM/container and perform rollback normally. The pl
 
 **Remove the tag after rollback** to prevent unintended forced rollbacks in the future.
 
-> **Note:** The tag is spelled `force-rollback` (with a hyphen). The `force_rollback` spelling used by plugin versions 0.11.4 and 0.11.5 is deprecated and no longer recognised: a guest that still carries `force_rollback` is treated as untagged, and its rollback stops with the usual "Rollback blocked" message. Re-tag such guests with `force-rollback`.
+> **Note:** The tag is spelled `force-rollback` (with a hyphen). The `force_rollback` spelling used by plugin versions 0.11.4 and 0.11.5 is deprecated and no longer recognized: a guest that still carries `force_rollback` is treated as untagged, and its rollback stops with the usual "Rollback blocked" message. Re-tag such guests with `force-rollback`.
 
 ### Limitations
 
-The `force-rollback` tag only consents to deleting snapshots. It will **not** bypass:
+The `force-rollback` tag only authorizes snapshot deletion. It will **not** bypass:
 - Dependent clones (remove the clone volumes first)
 - Blockers of unknown origin (inspect and remove them manually)
 - HA management (set HA state to `ignored` first)
@@ -180,8 +180,8 @@ The blockers include resources the tag cannot remove. Check the full error messa
 ### Rollback succeeds but VM won't start
 
 After rollback:
-1. Check VM configuration matches rollback state
-2. Verify disk attachments are correct
+1. Check that the VM configuration matches the restored state
+2. Verify that the disk attachments are correct
 3. Review `/var/log/joviandss/` for errors
 
 ## Related Documentation

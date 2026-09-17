@@ -16,7 +16,7 @@ This configuration builds on the setup introduced in the [Networking](Networking
 
 ### JovianDSS
 
-Two JovianDSS storage nodes with *Failover* enabled, and `Pool-2` has three virtual IP addresses assigned:
+The two JovianDSS storage nodes have *Failover* enabled, and `Pool-2` has three virtual IP addresses assigned:
 
 - VIP0 192.168.28.102 associated with physical interfaces connected to *Net1* 172.28.0.0/16
 - VIP1 192.168.29.102 associated with physical interfaces connected to *Net2* 172.29.0.0/16
@@ -24,7 +24,7 @@ Two JovianDSS storage nodes with *Failover* enabled, and `Pool-2` has three virt
 
 ![vips-3-pool2-2](https://github.com/user-attachments/assets/5adf1cf0-fe59-456f-ab74-0170e194069b)
 
-Single JovianDSS backup node with `Pool-1-backup` has three virtual IP addresses assigned:
+The single JovianDSS backup node with `Pool-1-backup` has three virtual IP addresses assigned:
 
 - VIP0 192.168.28.101 associated with physical interfaces connected to *Net1* 172.28.0.0/16
 - VIP1 192.168.29.101 associated with physical interfaces connected to *Net2* 172.29.0.0/16
@@ -34,7 +34,7 @@ Single JovianDSS backup node with `Pool-1-backup` has three virtual IP addresses
 
 ### Proxmox
 
-A three-node Proxmox VE cluster in which each node has three network interfaces connected to physical networks:
+The Proxmox VE cluster has three nodes, each with three network interfaces connected to the physical networks:
 
 - *vmbr0* — bridge on *Net1*, IP 172.28.143.11/16
 - *ens224* — interface on *Net2*, IP 172.29.143.11/16
@@ -73,7 +73,7 @@ joviandss: jdss-Pool-1-backup
         shared 1
 ```
 
-**Note**: the REST password is set with `pvesm add` / `pvesm set --user_password <password>` and stored in `/etc/pve/priv/storage/joviandss/<storage-id>.pw` — it does not appear in `storage.cfg`.
+**Note**: The REST password is set with `pvesm add` / `pvesm set --user_password <password>` and stored in `/etc/pve/priv/storage/joviandss/<storage-id>.pw` — it does not appear in `storage.cfg`.
 
 On node `node1`, run VM 100, which uses the disk `vm-100-disk-0` residing on the JovianDSS `pool` `Pool-2`.
 
@@ -104,7 +104,7 @@ Add a backup task for the volume `v_vm-100-disk-0` on `Pool-2`.
 ![add-back-up-task-2](https://github.com/user-attachments/assets/6ed75b1c-c3da-4a5e-91f3-3bf29ed0adab)
 ![add-back-up-task-3](https://github.com/user-attachments/assets/4d6f0dfa-1ff9-4ee9-aad2-479438f23141)
 
-The volume with the configured backup task should look like:
+The volume with the configured backup task should look like this:
 ![add-back-up-task-done-front](https://github.com/user-attachments/assets/c751ac7a-5004-4eef-a1cf-925f79b9dee8)
 
 
@@ -112,7 +112,7 @@ The destination volume appears as follows:
 ![add-back-up-task-done-back](https://github.com/user-attachments/assets/4d9cade4-2275-481a-821a-106b89dc0137)
 
 
-For a more detailed guide on JovianDSS backup setup and configuration, please refer to the: [Round the clock backup of everything with On- & Off-site Data Protection](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Round-the-clock-backup.pdf)
+For a more detailed guide on JovianDSS backup setup and configuration, see [Round the clock backup of everything with On- & Off-site Data Protection](https://www.open-e.com/site_media/download/documents/Open-E-JovianDSS-Round-the-clock-backup.pdf)
 
 
 ## Recovery
@@ -144,7 +144,7 @@ Create a clone from the desired snapshot, assigning it a name that includes the 
 
 ![backup-clone-redone](https://github.com/user-attachments/assets/752ffcb6-642c-45d3-ba70-c0ffb202a509)
 
-Configure any additional parameters you deem necessary.
+Configure any additional parameters you need.
 
 ![backup-clone-2](https://github.com/user-attachments/assets/291a5f8e-56eb-47cc-abb1-0408ec0c49e2)
 
@@ -161,7 +161,7 @@ Here, the `v_` prefix indicates that the volume is managed by the JovianDSS Prox
 ![backup-clone-3](https://github.com/user-attachments/assets/03d7f43b-6013-4f6c-95e7-066454240309)
 
 
-### Restoring VM on new storage
+### Restoring the VM on new storage
 
 
 Attach the clone created in the previous step to the VM:

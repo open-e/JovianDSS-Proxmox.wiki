@@ -7,12 +7,12 @@ The JovianDSS plugin **must** be installed on **every** Proxmox VE node in your 
 
 ## Automated Installation (Recommended)
 
-The easiest way to install the JovianDSS Proxmox plugin is using our automated installation script. This script handles downloading, verification, and installation across all cluster nodes.
+The easiest way to install the JovianDSS Proxmox plugin is to use the automated installation script. This script handles downloading, verification, and installation across all cluster nodes.
 
 ### Fresh Installation
 
 It is recommended to run the installation command via `ssh`, *not* through the [Proxmox Web UI shell](https://pve.proxmox.com/wiki/Graphical_User_Interface#:~:text=syntax%2E-,Shell).
-The plugin installation requires a restart of Proxmox services, which the [Web UI shell](https://pve.proxmox.com/wiki/Graphical_User_Interface#:~:text=syntax%2E-,Shell) shell depends on.
+The plugin installation requires a restart of Proxmox services, which the [Web UI shell](https://pve.proxmox.com/wiki/Graphical_User_Interface#:~:text=syntax%2E-,Shell) depends on.
 Therefore, using the `--restart` flag in the Web UI shell will abruptly terminate the terminal session and prematurely stop the installation script.
 
 **Install on all cluster nodes over `ssh`**
@@ -41,7 +41,7 @@ systemctl restart pve-ha-crm.service
 
 ### Single node installation
 
-Install latest stable version on local node only.
+Install the latest stable version on the local node only:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl -
@@ -60,7 +60,7 @@ curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/insta
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --dry-run --all-nodes
 ```
 
-More about installation script can be found at [here](https://github.com/open-e/JovianDSS-Proxmox/wiki/Installation-script).
+For more information, see the [installation script guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Installation-script).
 
 ### Download and Run Locally
 
@@ -92,7 +92,7 @@ The installation script includes several security features:
 
 If you encounter issues:
 
-1. **Permission errors**: Try adding `--sudo` flag if not running as root
+1. **Permission errors**: Try adding the `--sudo` flag if not running as root
 2. **Network issues**: Ensure nodes can access GitHub and have internet connectivity
 3. **SSH issues**: For cluster operations, ensure SSH key authentication is set up between nodes
 
@@ -116,7 +116,7 @@ In the same manner, removal from a single node can be done using:
 curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/install.pl | perl - --remove
 ```
 
-## Manual Installation for `deb` package
+## Manual Installation from a Debian Package
 
 ```bash
 apt install ./open-e-joviandss-proxmox-plugin-v1.0.0-0.deb
@@ -132,7 +132,7 @@ systemctl restart pve-ha-lrm.service
 systemctl restart pve-ha-crm.service
 ```
 
-To remove the plugin call:
+To remove the plugin, run:
 
 ```bash
 apt remove -y open-e-joviandss-proxmox-plugin
@@ -140,7 +140,7 @@ apt remove -y open-e-joviandss-proxmox-plugin
 
 ## Install from source 
 
-Installation can be done by `make` inside source code folder:
+To install from source, run `make install` in the source directory:
 
 ```bash
 apt install git python3-oslo.utils python3-yaml python3-requests python3-retry open-iscsi multipath-tools sg3-utils libstring-util-perl
@@ -149,7 +149,7 @@ cd ./JovianDSS-Proxmox
 make install
 ```
 
-Removing JovianDSS Proxmox plugin:
+To remove the JovianDSS Proxmox plugin, run:
 
 ```bash
 make uninstall
@@ -160,4 +160,4 @@ make uninstall
 
 For a concise walk-through, see the [iSCSI Quick Start guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start-iSCSI) or the [NFS Quick Start guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Quick-Start-NFS).
 
-For a full listing of all configuration options and their meanings, refer to the [Plugin Configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration).
+For a full listing of all configuration options and their meanings, refer to the [Plugin Configuration guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-iSCSI).
