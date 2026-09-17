@@ -42,7 +42,7 @@ Test connectivity:
 root@pve-node1:~# ping -c 5 192.168.31.152
 ```
 
-Possible source of issues: routing problems. If you encounter connectivity issues, check the [Network Configuration Guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking).
+Routing problems can cause connectivity issues. If you encounter connectivity issues, check the [Network Configuration Guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Networking).
 
 ### Installation
 
@@ -57,7 +57,7 @@ curl -fsSL https://raw.githubusercontent.com/open-e/JovianDSS-Proxmox/main/insta
 **IMPORTANT**: Do **not** run `install.pl --restart` from the Proxmox Web UI, because `--restart` will restart the shell interfaces used by the Web UI.
 
 To use `--restart`, connect to the Proxmox host via SSH using a client such as PuTTY and run the script there.
-You can run `install.pl` without `--restart from the Proxmox Web UI.
+You can run `install.pl` without `--restart` from the Proxmox Web UI.
 
 For [`single node` install](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-updating#single-node-installation), [`pre-release` installs](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-updating#additional-options), [version checks](https://github.com/open-e/JovianDSS-Proxmox/wiki/Installation-script#verification), downgrade and plugin removal instructions, please refer to the [plugin installation guide](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-installation-and-updating) and [installation script](https://github.com/open-e/JovianDSS-Proxmox/wiki/Installation-script) guide.
 
@@ -67,12 +67,12 @@ Next, make Proxmox aware of the plugin by creating a storage pool configuration.
 
 The recommended approach is to use the `pvesm` command, which automatically handles secure password storage and configuration validation.
 
-### Using pvesm command (Recommended)
+### Using the pvesm command (Recommended)
 
-Let's configure a concrete example where:
-- JovianDSS has pool `Pool-1` and NAS volume `datastore-pve-01`
-- REST API available at VIP `192.168.31.152` with credentials `admin/admin`
-- NFS data transfer should be conducted over address `192.168.31.152`
+The following example uses this configuration:
+- JovianDSS has the pool `Pool-1` and NAS volume `datastore-pve-01`
+- The REST API is available at VIP `192.168.31.152` with credentials `admin/admin`
+- NFS data is transferred over the address `192.168.31.152`
 
 ```bash
 pvesm add joviandss-nfs jdss-nfs-01 \
@@ -91,7 +91,7 @@ pvesm add joviandss-nfs jdss-nfs-01 \
 #### Understanding the parameters
 
 Below are explanations for the parameters used in the command above, plus optional parameters:
-- **storage_pool_name** (`jdss-nfs-01`) - Name as it appears in Proxmox VE UI and CLI (choose something concise)
+- **storage_pool_name** (`jdss-nfs-01`) - Name as it appears in the Proxmox VE UI and CLI (choose something concise)
 - [server](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-NFS#server) - NFS data address used by the plugin for storage mount/activation
 - [export](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-NFS#export) - JovianDSS NFS export path in the form `/Pools/<pool>/<dataset>`; everything after `/Pools/<pool>/` must be exactly the dataset name
 - [path](https://github.com/open-e/JovianDSS-Proxmox/wiki/Plugin-configuration-NFS#path) - Local mountpoint directory on Proxmox VE (for example `/mnt/pve/jdss-nfs-01`)
@@ -105,7 +105,7 @@ Below are explanations for the parameters used in the command above, plus option
 
 ### Viewing the configuration
 
-After running the `pvesm add` command, you can verify the configuration by viewing the storage.cfg file. The resulting config record will look like this:
+After running the `pvesm add` command, you can verify the configuration by viewing the `storage.cfg` file. The resulting configuration record will look like this:
 
 ```ini
 joviandss-nfs: jdss-nfs-01
@@ -135,7 +135,7 @@ user_password <rest_api_password>
 ## Troubleshooting
 
 ### NFS mount checks
-Verify that storage mount is active:
+Verify that the storage mount is active:
 
 ```bash
 findmnt -M /mnt/pve/jdss-nfs-01
